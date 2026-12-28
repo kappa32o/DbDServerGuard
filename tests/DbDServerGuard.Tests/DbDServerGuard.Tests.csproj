@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>DbDServerGuard.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DbDServerGuard.Core\DbDServerGuard.Core.csproj" />
+    <ProjectReference Include="..\..\src\DbDServerGuard.Service\DbDServerGuard.Service.csproj" />
+    <ProjectReference Include="..\..\src\DbDServerGuard.App\DbDServerGuard.App.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\data\regions.json" Link="regions.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

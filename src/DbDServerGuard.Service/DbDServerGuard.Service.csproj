@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <StartupHookSupport>false</StartupHookSupport>
+    <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
+    <RootNamespace>DbDServerGuard.Service</RootNamespace>
+    <AssemblyName>DbDServerGuard.Service</AssemblyName>
+    <Version>1.1.0</Version>
+    <AssemblyTitle>DbDServerGuard Protection Service</AssemblyTitle>
+    <Product>DbDServerGuard</Product>
+    <Description>Dead by Daylight サーバー制御・ETW監視を行う LocalSystem バックグラウンドサービス</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DbDServerGuard.Core\DbDServerGuard.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\data\regions.json" Link="regions.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

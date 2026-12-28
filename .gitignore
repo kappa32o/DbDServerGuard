@@ -1,0 +1,29 @@
+# .NET / Visual Studio ビルド成果物・一時ファイル
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+*.nupkg
+*.snupkg
+
+# 配布用ビルド出力（scripts/publish.ps1 で再生成）
+dist/
+
+# エディタ・OS 一時ファイル
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*~
+
+# 環境変数・秘密情報
+.env
+.env.*
+!.env.example
+
+# Claude 自動レビュー用の一時フォルダ（誤配置対策）
+.claude-review-tmp/

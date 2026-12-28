@@ -1,0 +1,8 @@
+{
+  "sdk": {
+    "version": "10.0.100",
+    "rollForward": "latestFeature",
+    "paths": [ "../../../../dotnet-sdk-10", "$host$" ],
+    "errorMessage": ".NET 10 SDK was not found. Install it, or fix sdk.paths in global.json."
+  }
+}

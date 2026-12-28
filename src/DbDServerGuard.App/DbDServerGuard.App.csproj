@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <StartupHookSupport>false</StartupHookSupport>
+    <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>DbDServerGuard.App</RootNamespace>
+    <AssemblyName>DbDServerGuard</AssemblyName>
+    <Version>1.1.0</Version>
+    <AssemblyTitle>DbDServerGuard</AssemblyTitle>
+    <Product>DbDServerGuard</Product>
+    <Description>Dead by Daylight 日本サーバー向け接続制御・監視ツール</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DbDServerGuard.Core\DbDServerGuard.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\data\regions.json" Link="regions.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
