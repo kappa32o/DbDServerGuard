@@ -42,8 +42,11 @@ public sealed class AppSettings
     /// <summary>起動時に東京・ソウルのPingを自動実測して閾値を回線に合わせる（既定: ON）。</summary>
     public bool AutoPingThreshold { get; set; } = true;
 
-    /// <summary>高Ping警告・韓国判定補正の閾値（ミリ秒、既定: 25ms超）。</summary>
-    public int HighPingThresholdMs { get; set; } = 25;
+    /// <summary>高Ping警告・韓国判定の閾値（ゲーム上の Ping、既定: 35ms以上）。</summary>
+    public int HighPingThresholdMs { get; set; } = PingThresholdCalibrator.BaseThresholdMs;
+
+    /// <summary>閾値の基準の版。0 = 計測値で「超」、1 = ゲーム上の Ping で「以上」。</summary>
+    public int PingThresholdVersion { get; set; }
 
     /// <summary>自動計測した東京サーバーの基準Ping（表示用）。</summary>
     public int? MeasuredTokyoPingMs { get; set; }
@@ -61,6 +64,7 @@ public sealed class AppSettings
     public bool DarkTheme { get; set; } = true;
 
     private const int MaxSettingsBytes = 256 * 1024;
+    private const int CurrentPingThresholdVersion = 1;
 
     public static AppSettings Load(string path)
     {
@@ -68,16 +72,33 @@ public sealed class AppSettings
         {
             if (!File.Exists(path))
             {
-                return new AppSettings();
+                return CreateDefault();
             }
             var json = SafeFileIo.ReadAllTextBounded(path, MaxSettingsBytes);
             var settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions);
-            return settings ?? new AppSettings();
+            return settings is null ? CreateDefault() : MigratePingThreshold(settings);
         }
         catch
         {
-            return new AppSettings();
+            return CreateDefault();
         }
+    }
+
+    private static AppSettings CreateDefault() => new() { PingThresholdVersion = CurrentPingThresholdVersion };
+
+    /// <summary>旧基準（計測値が N を「超える」）の閾値を、同じ意味の新基準（ゲーム上の Ping が N「以上」）へ換算する。</summary>
+    private static AppSettings MigratePingThreshold(AppSettings settings)
+    {
+        if (settings.PingThresholdVersion >= CurrentPingThresholdVersion)
+        {
+            return settings;
+        }
+        var converted = GamePing.FromMeasured(settings.HighPingThresholdMs) + 1;
+        settings.HighPingThresholdMs = settings.AutoPingThreshold
+            ? Math.Max(converted, PingThresholdCalibrator.BaseThresholdMs)
+            : converted;
+        settings.PingThresholdVersion = CurrentPingThresholdVersion;
+        return settings;
     }
 
     public void Save(string path)

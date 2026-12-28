@@ -167,7 +167,7 @@ scripts/publish.ps1, install.ps1, uninstall.ps1  配布ビルド、サービス�
 
 ポート 7770 はメニューでの Ping 計測に使われるため、監視の対象から外している。アプリの完全終了時は、継続中の接続も試合の条件を満たせば履歴に残す。
 
-推定 Ping は `HandshakeRttEstimator` が送信パケットと応答受信パケットのカーネル QPC タイムスタンプ差から 1–400 ms の往復サンプルを集め、最初の 1 往復から即時表示しつつ最大 7 サンプルの中央値へ収束させる。
+推定 Ping は `HandshakeRttEstimator` が送信パケットと応答受信パケットのカーネル QPC タイムスタンプ差から 1–400 ms の往復サンプルを集め、最初の 1 往復から即時表示しつつ最大 7 サンプルの中央値へ収束させる。画面の表示と閾値の判定には、計測値に 5 ms を足したゲーム上の Ping の目安（`GamePing`）を使う。履歴ファイルには計測値のまま保存し、表示するときに換算する。
 
 履歴の合否は、接続を開始した時点の許可リージョンで決める。試合直後に自動解除されても結果は変わらない。
 
@@ -191,7 +191,7 @@ scripts/publish.ps1, install.ps1, uninstall.ps1  配布ビルド、サービス�
 
 3 と 4 は画面を止めずに実行し、失敗時は 30 秒から最大 600 秒まで間隔を延ばして再試行する。
 
-さらに AWS の共有 `GLOBAL` プール（`54.115.x.x` など）で東京（`ap-northeast-1`）または不明と誤判定されたサーバーについて、推定 Ping が `HighPingThresholdMs` を超えている場合は、韓国（`ap-northeast-2`）へ補正する（すでに東京以外の海外リージョンと確定している場合は維持する）。
+さらに AWS の共有 `GLOBAL` プール（`54.115.x.x` など）で東京（`ap-northeast-1`）または不明と誤判定されたサーバーについて、ゲーム上の Ping が `HighPingThresholdMs` 以上の場合は、韓国（`ap-northeast-2`）へ補正する（すでに東京以外の海外リージョンと確定している場合は維持する）。
 
 ### 3.8 回線自動キャリブレーション
 
@@ -199,12 +199,12 @@ scripts/publish.ps1, install.ps1, uninstall.ps1  配布ビルド、サービス�
 
 1. `hosts` ブロックの影響を避けるため、暗号乱数 Transaction ID を用いた DNS A クエリを直接 `1.1.1.1` / `8.8.8.8` へ送り、`gamelift-ping.ap-northeast-1.api.aws` と `gamelift-ping.ap-northeast-2.api.aws` のパブリック IPv4 アドレスを引く。
 2. 取得した東京・ソウルの IP の UDP 7770 へ 3 回ずつ計測パケットを送り、中央値を実測 Ping とする。
-3. 東京とソウルの差が 8 ms 以上あれば東京〜ソウル間の 60% 地点を安全範囲で丸めて閾値とし、差が小さい回線（九州など）やソウル未計測時は東京＋18 ms を安全寄りの閾値とする（15–200 ms の範囲）。
+3. 閾値は 35 ms を基準とし、東京の計測値が 20 ms を超えた分を上乗せする（上限 200 ms）。例: 東京 17 ms なら 35 ms、38 ms なら 53 ms。ソウルのほうが近い回線（九州など）では閾値に届かず、Ping だけでは韓国を見分けられないため、その旨を表示する。
 4. ユーザーが手動で閾値を書き換えた場合は `AutoPingThreshold` を自動で OFF にし、上書きを防ぐ。
 
 ### 3.9 警告とロビーオーバーレイ
 
-指定外リージョンと不明リージョンの警告は、優先設定が有効で許可リージョンが分かるときだけ判定する。高 Ping 警告（`WarnOnHighPing`）は設定の ON / OFF にかかわらず閾値超過で判定する。
+指定外リージョンと不明リージョンの警告は、優先設定が有効で許可リージョンが分かるときだけ判定する。高 Ping 警告（`WarnOnHighPing`）は設定の ON / OFF にかかわらず閾値以上で判定する。
 
 | 状況 | 画面・オーバーレイ | 音とトレイ通知 |
 |---|---|---|
@@ -323,9 +323,10 @@ MainWindow（通常権限 UI）
 | `WarnOnForeignLobby` | 真偽 | `true` | 指定外への接続を通知するか |
 | `WarnSoundEnabled` | 真偽 | `true` | 通知時に音を鳴らすか |
 | `WarnOnUnknownRegion` | 真偽 | `false` | 特定できない接続も通知するか |
-| `WarnOnHighPing` | 真偽 | `true` | 閾値超の高 Ping を韓国補正・警告するか |
+| `WarnOnHighPing` | 真偽 | `true` | 閾値以上の高 Ping を韓国補正・警告するか |
 | `AutoPingThreshold` | 真偽 | `true` | 起動時に東京・ソウルを実測して閾値を自動調整するか |
-| `HighPingThresholdMs` | 整数 | `25` | 高 Ping 警告・韓国補正の閾値（ms） |
+| `HighPingThresholdMs` | 整数 | `35` | 高 Ping 警告・韓国補正の閾値（ゲーム上の Ping、ms 以上） |
+| `PingThresholdVersion` | 整数 | `1` | 閾値の基準の版。`0`（項目なし）は計測値基準の旧設定で、読み込み時に換算する |
 | `MeasuredTokyoPingMs` | 整数または null | `null` | 直近の東京基準 Ping 実測値 |
 | `MeasuredSeoulPingMs` | 整数または null | `null` | 直近のソウル基準 Ping 実測値 |
 | `ShowLobbyOverlay` | 真偽 | `true` | ロビー中に透過 Ping オーバーレイを表示するか |

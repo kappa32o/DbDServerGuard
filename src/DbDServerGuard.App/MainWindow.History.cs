@@ -13,7 +13,7 @@ public partial class MainWindow
         var resolved = ResolveServerRegion(conn.ServerIp, now);
         var (effectiveRegion, _) = GeoIpRegionMapper.ApplyPingRegionCorrection(
             resolved.RegionCode,
-            conn.EstimatedPingMs,
+            GamePing.FromMeasured(conn.EstimatedPingMs),
             _settings.HighPingThresholdMs);
         _history.Add(MatchHistoryEntry.FromConnection(conn, effectiveRegion, resolved.IsGlobalAccelerator));
 
@@ -43,7 +43,7 @@ public partial class MainWindow
             {
                 StartedText = localStart.ToString("yyyy/MM/dd HH:mm"),
                 DurationText = DeadByQueueClient.FormatSecondsJa(entry.DurationSeconds),
-                PingText = entry.EstimatedPingMs.HasValue ? $"{entry.EstimatedPingMs.Value} ms" : "—",
+                PingText = GamePing.FromMeasured(entry.EstimatedPingMs) is int ping ? $"{ping} ms" : "—",
                 RegionText = regionText,
                 ServerIp = entry.ServerIp,
                 CheckText = checkText,

@@ -371,7 +371,7 @@
 
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4" VerticalAlignment="Center">
                   <CheckBox x:Name="WarnHighPingCheckBox"
-                            Content="推定Pingが閾値を超えたら韓国判定＆警告を出す（既定ON）"
+                            Content="推定Pingが閾値以上なら韓国判定＆警告を出す（既定ON）"
                             Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
                             Checked="SettingsOption_Changed" Unchecked="SettingsOption_Changed" />
                   <TextBlock Text="閾値:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="14,0,6,0" />
@@ -380,7 +380,7 @@
                            Foreground="{DynamicResource TextPrimaryBrush}"
                            BorderBrush="{DynamicResource BorderBrushSubtle}"
                            VerticalContentAlignment="Center" LostFocus="HighPingThreshold_LostFocus" />
-                  <TextBlock Text="ms 超" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                  <TextBlock Text="ms 以上" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,0,0" />
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Margin="22,0,0,4" VerticalAlignment="Center">

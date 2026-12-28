@@ -203,16 +203,16 @@ public static class GeoIpRegionMapper
 
     /// <summary>
     /// AWS GLOBAL プール等で東京（ap-northeast-1）と誤判定されたサーバーや不明サーバーについて、
-    /// 実測の推定 Ping が閾値を超えている場合は韓国（ap-northeast-2）へ補正する。
+    /// ゲーム上の Ping が閾値以上の場合は韓国（ap-northeast-2）へ補正する。
     /// すでに東京以外の海外リージョンと確定している場合はそのまま維持する。
     /// </summary>
     public static (string? RegionCode, bool CorrectedByPing) ApplyPingRegionCorrection(
         string? detectedRegionCode,
-        int? estimatedPingMs,
+        int? gamePingMs,
         int highPingThresholdMs)
     {
-        if (estimatedPingMs.HasValue &&
-            estimatedPingMs.Value > highPingThresholdMs &&
+        if (gamePingMs.HasValue &&
+            gamePingMs.Value >= highPingThresholdMs &&
             (string.IsNullOrWhiteSpace(detectedRegionCode) ||
              string.Equals(detectedRegionCode, "ap-northeast-1", StringComparison.OrdinalIgnoreCase)))
         {

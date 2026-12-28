@@ -279,6 +279,36 @@ Test("GeoIpRegionMapper: 54.115.x.x(東京)や香港・米国州のAWSリージ�
     Assert(freeKr.MappedAwsRegion == "ap-northeast-2" && freeKr.Country == "South Korea", "freeipapi ソウル解析失敗");
 });
 
+Test("AppSettings: 旧基準（計測値・超）の閾値を新基準（ゲーム上のPing・以上）へ 1 回だけ引き継ぐ", () =>
+{
+    var tmp = Path.GetTempFileName();
+    try
+    {
+        File.WriteAllText(tmp, """{"AutoPingThreshold":true,"HighPingThresholdMs":28}""");
+        Assert(AppSettings.Load(tmp).HighPingThresholdMs == 35, "自動調整の旧閾値が基準の 35ms に上がらない");
+
+        // 手動の「50ms 超」は、計測値 51ms 以上 = ゲーム上の 56ms 以上と同じ意味
+        File.WriteAllText(tmp, """{"AutoPingThreshold":false,"HighPingThresholdMs":50}""");
+        var manual = AppSettings.Load(tmp);
+        Assert(manual.HighPingThresholdMs == 56, $"手動の旧閾値の換算が不正: {manual.HighPingThresholdMs}");
+        manual.Save(tmp);
+        Assert(AppSettings.Load(tmp).HighPingThresholdMs == 56, "保存後の再読み込みで二重に換算された");
+
+        // 新規の設定は換算されない
+        File.Delete(tmp);
+        var fresh = AppSettings.Load(tmp);
+        Assert(fresh.HighPingThresholdMs == 35, $"既定の閾値が 35ms ではない: {fresh.HighPingThresholdMs}");
+        fresh.AutoPingThreshold = false;
+        fresh.HighPingThresholdMs = 20;
+        fresh.Save(tmp);
+        Assert(AppSettings.Load(tmp).HighPingThresholdMs == 20, "新規設定の手動閾値が書き換わった");
+    }
+    finally
+    {
+        File.Delete(tmp);
+    }
+});
+
 Test("AppSettings: 初回デフォルト値とJSON保存・読込の往復", () =>
 {
     var tmp = Path.Combine(Path.GetTempPath(), $"dsg-settings-test-{Environment.ProcessId}.json");
@@ -400,43 +430,54 @@ Test("EtwUdpSniffer: x64 Win32 ETW 構造体サイズが仕様と1バイト単�
     Assert(recordSize == 112, $"EVENT_RECORD サイズ不一致: {recordSize}");
 });
 
-Test("GeoIpRegionMapper: 閾値(25ms)超の東京・不明サーバーを韓国(ap-northeast-2)へ補正", () =>
+Test("GeoIpRegionMapper: 閾値(35ms)以上の東京・不明サーバーを韓国(ap-northeast-2)へ補正", () =>
 {
-    var (krFromJp, corr1) = GeoIpRegionMapper.ApplyPingRegionCorrection("ap-northeast-1", 33, 25);
-    Assert(krFromJp == "ap-northeast-2" && corr1, "33msの東京誤判定が韓国へ補正されない");
+    var (krFromJp, corr1) = GeoIpRegionMapper.ApplyPingRegionCorrection("ap-northeast-1", 40, 35);
+    Assert(krFromJp == "ap-northeast-2" && corr1, "40msの東京誤判定が韓国へ補正されない");
 
-    var (krFromNull, corr2) = GeoIpRegionMapper.ApplyPingRegionCorrection(null, 26, 25);
-    Assert(krFromNull == "ap-northeast-2" && corr2, "26msの不明サーバーが韓国へ補正されない");
+    var (krFromNull, corr2) = GeoIpRegionMapper.ApplyPingRegionCorrection(null, 35, 35);
+    Assert(krFromNull == "ap-northeast-2" && corr2, "35msちょうどの不明サーバーが韓国へ補正されない");
 
-    var (jpStay, corr3) = GeoIpRegionMapper.ApplyPingRegionCorrection("ap-northeast-1", 25, 25);
-    Assert(jpStay == "ap-northeast-1" && !corr3, "25msちょうどは東京のままのはず");
+    var (jpStay, corr3) = GeoIpRegionMapper.ApplyPingRegionCorrection("ap-northeast-1", 34, 35);
+    Assert(jpStay == "ap-northeast-1" && !corr3, "34msは東京のままのはず");
 
-    var (hkStay, corr4) = GeoIpRegionMapper.ApplyPingRegionCorrection("ap-east-1", 56, 25);
+    var (hkStay, corr4) = GeoIpRegionMapper.ApplyPingRegionCorrection("ap-east-1", 56, 35);
     Assert(hkStay == "ap-east-1" && !corr4, "香港確定サーバーまで韓国に上書きされた");
 
     // Amazon本社（United States / Seattle）の WHOIS 誤判定は物理的に不可能な低Ping（20ms等）で採用しないこと
     Assert(GeoIpRegionMapper.IsLikelyWhoisHqArtifact("United States / Seattle", 20), "20msのシアトル誤判定を検知できなかった");
     Assert(!GeoIpRegionMapper.IsLikelyWhoisHqArtifact("United States / Seattle", 110), "110msの実シアトルまで誤除外した");
     Assert(!GeoIpRegionMapper.IsLikelyWhoisHqArtifact("Japan / Tokyo", 12), "東京を誤除外した");
+});
 
-    // 東京8ms / ソウル33ms の回線では、実東京サーバー(20ms)を誤検知せずソウル(33ms)を拾える閾値（23ms超）になること
-    var fast23 = PingThresholdCalibrator.Calculate(8, 33);
-    Assert(fast23.ThresholdMs is >= 21 and <= 29, $"東京8ms/ソウル33msの閾値が想定外: {fast23.ThresholdMs}");
+Test("GamePing: 計測値に 5ms を足し、未計測は未計測のままにする", () =>
+{
+    Assert(GamePing.FromMeasured(17) == 22, "17ms が 22ms にならない");
+    Assert(GamePing.FromMeasured(null) is null, "未計測に値が付いた");
+
+    // この基準の回線では、東京（計測 17ms）は東京のまま、ソウル（計測 33ms）は韓国と判定されること
+    var threshold = PingThresholdCalibrator.Calculate(17, 35).ThresholdMs;
+    Assert(!GeoIpRegionMapper.ApplyPingRegionCorrection("ap-northeast-1", GamePing.FromMeasured(17), threshold).CorrectedByPing, "東京が韓国と判定された");
+    Assert(GeoIpRegionMapper.ApplyPingRegionCorrection("ap-northeast-1", GamePing.FromMeasured(33), threshold).CorrectedByPing, "ソウルを見逃した");
 });
 
 Test("PingThresholdCalibrator: 高速回線・遅い家・九州逆転・DNS Aクエリ解析", () =>
 {
-    // 高速回線（東京8ms / ソウル32ms）-> 22ms
-    var fast = PingThresholdCalibrator.Calculate(8, 32);
-    Assert(fast.CanDistinguishKorea && fast.ThresholdMs is >= 18 and <= 29, $"高速回線の閾値が不正: {fast.ThresholdMs}");
+    // 良い回線（東京の計測値 20ms 以下）は基準の 35ms のまま
+    foreach (var (tokyo, seoul) in new[] { (8, 33), (17, 35), (20, 40) })
+    {
+        var fast = PingThresholdCalibrator.Calculate(tokyo, seoul);
+        Assert(fast.CanDistinguishKorea && fast.ThresholdMs == 35, $"東京{tokyo}ms/ソウル{seoul}msの閾値が不正: {fast.ThresholdMs}");
+    }
 
-    // 遅い回線の家（東京38ms / ソウル64ms）-> 54ms（東京を誤検知しない！）
+    // 遅い回線は、東京が 20ms を超えた分だけ基準に上乗せする（東京38ms -> 35+18=53ms）
     var slow = PingThresholdCalibrator.Calculate(38, 64);
-    Assert(slow.CanDistinguishKorea && slow.ThresholdMs is >= 48 and <= 61, $"遅い回線の閾値が不正: {slow.ThresholdMs}");
+    Assert(slow.CanDistinguishKorea && slow.ThresholdMs == 53, $"遅い回線の閾値が不正: {slow.ThresholdMs}");
+    Assert(PingThresholdCalibrator.Calculate(21, null).ThresholdMs == 36, "ソウル未計測時に上乗せされない");
 
-    // 九州などソウルの方が近い特殊な家（東京28ms / ソウル22ms）-> 東京誤爆防止の安全マージン(46ms)
+    // 九州などソウルの方が近い特殊な家（東京28ms / ソウル22ms）-> 判別不可と分かること
     var inverted = PingThresholdCalibrator.Calculate(28, 22);
-    Assert(!inverted.CanDistinguishKorea && inverted.ThresholdMs == 46, $"逆転回線の安全閾値が不正: {inverted.ThresholdMs}");
+    Assert(!inverted.CanDistinguishKorea && inverted.ThresholdMs == 43, $"逆転回線の安全閾値が不正: {inverted.ThresholdMs}");
 
     // オフライン（計測不可）-> フォールバック値を維持
     var offline = PingThresholdCalibrator.Calculate(null, null, fallbackThresholdMs: 30);

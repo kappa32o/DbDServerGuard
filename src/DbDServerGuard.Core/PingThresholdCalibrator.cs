@@ -8,67 +8,48 @@ public sealed record CalibrationDecision(
     string Summary);
 
 /// <summary>
-/// 各家庭の回線実測値（東京 / ソウルの UDP 7770 往復時間）から、
-/// 東京サーバーの揺らぎを誤検知せず韓国サーバーを判別できる最適な閾値を算出する。
+/// 各家庭の回線実測値（東京 / ソウルの UDP 7770 往復時間）から、韓国サーバーと判定する閾値を決める。
+/// 閾値はゲーム上の Ping（<see cref="GamePing"/>）で表し、この値以上を韓国とみなす。
 /// </summary>
 public static class PingThresholdCalibrator
 {
-    private const int MinThresholdMs = 15;
+    /// <summary>良い回線での判定基準。回線が悪い場合はここに上乗せする。</summary>
+    public const int BaseThresholdMs = 35;
+
+    /// <summary>東京の計測値がここまでなら良い回線とみなす。超えた分を基準に上乗せする。</summary>
+    private const int GoodTokyoMeasuredMs = 20;
     private const int MaxThresholdMs = 200;
 
     /// <summary>
-    /// 東京・ソウルの実測値（ms）から推奨閾値を計算する。
+    /// 東京・ソウルの計測値（ms）から閾値を計算する。
     /// </summary>
-    public static CalibrationDecision Calculate(int? tokyoMs, int? seoulMs, int fallbackThresholdMs = 25)
+    public static CalibrationDecision Calculate(int? tokyoMs, int? seoulMs, int fallbackThresholdMs = BaseThresholdMs)
     {
-        if (tokyoMs is null)
+        if (tokyoMs is not int tokyo)
         {
             return new CalibrationDecision(
-                Math.Clamp(fallbackThresholdMs, MinThresholdMs, MaxThresholdMs),
+                fallbackThresholdMs,
                 CanDistinguishKorea: false,
                 "東京サーバーを計測できなかったため、現在の閾値を維持します");
         }
 
-        var tokyo = Math.Max(1, tokyoMs.Value);
-
-        if (seoulMs is int seoulRaw)
+        var threshold = Math.Min(BaseThresholdMs + Math.Max(0, tokyo - GoodTokyoMeasuredMs), MaxThresholdMs);
+        var tokyoText = $"東京 {GamePing.FromMeasured(tokyo)}ms";
+        if (seoulMs is not int seoul)
         {
-            var seoul = Math.Max(1, seoulRaw);
-            var gap = seoul - tokyo;
-
-            if (gap >= 8)
-            {
-                // 東京側の実試合サーバー（例: ビーコン8msでも実鯖20ms前後）を誤検知せず韓国（33ms〜）を拾うため、
-                // 東京〜ソウル間の 60% 地点を採用する
-                // 例: 東京 8ms / ソウル 33ms -> 23ms、東京 38ms / ソウル 64ms -> 54ms
-                var raw = (int)Math.Round(tokyo + gap * 0.6);
-                var minSafe = tokyo + Math.Min(10, Math.Max(4, gap / 2));
-                var maxSafe = seoul - 3;
-                var chosen = maxSafe >= minSafe
-                    ? Math.Clamp(raw, minSafe, maxSafe)
-                    : raw;
-                chosen = Math.Clamp(chosen, MinThresholdMs, MaxThresholdMs);
-
-                return new CalibrationDecision(
-                    chosen,
-                    CanDistinguishKorea: true,
-                    $"東京 {tokyo}ms / ソウル {seoul}ms → 自動閾値 {chosen}ms 超");
-            }
-
-            // 九州などソウルが東京とほぼ同じか近い回線では、東京の誤判定を防ぐため広めのマージンを取る
-            var wide = Math.Clamp(tokyo + 18, MinThresholdMs, MaxThresholdMs);
             return new CalibrationDecision(
-                wide,
-                CanDistinguishKorea: false,
-                $"東京 {tokyo}ms / ソウル {seoul}ms（差が小さいため安全寄りの {wide}ms 超を設定）");
+                threshold,
+                CanDistinguishKorea: true,
+                $"{tokyoText}（ソウル未計測）→ {threshold}ms 以上を韓国と判定");
         }
 
-        // 東京のみ計測できた場合
-        var fromTokyoOnly = Math.Clamp(tokyo + 18, MinThresholdMs, MaxThresholdMs);
+        var seoulGamePing = GamePing.FromMeasured(seoul);
+        var canDistinguish = seoulGamePing >= threshold;
+        var note = canDistinguish ? "" : "（ソウルが近い回線のため、韓国を Ping だけでは見分けられません）";
         return new CalibrationDecision(
-            fromTokyoOnly,
-            CanDistinguishKorea: true,
-            $"東京 {tokyo}ms（ソウル未計測）→ 自動閾値 {fromTokyoOnly}ms 超");
+            threshold,
+            canDistinguish,
+            $"{tokyoText} / ソウル {seoulGamePing}ms → {threshold}ms 以上を韓国と判定{note}");
     }
 
     /// <summary>

@@ -76,7 +76,7 @@ public partial class LobbyOverlayWindow : Window
         ApplyContent(
             pingMs: Math.Max(thresholdMs + 10, 35),
             regionLabel: "ソウル (ap-northeast-2) [Ping補正テスト]",
-            subHint: $"高Ping警告（閾値 {thresholdMs}ms 超・韓国/海外鯖の可能性）",
+            subHint: $"高Ping警告（閾値 {thresholdMs}ms 以上・韓国/海外鯖の可能性）",
             severity: OverlaySeverity.Danger,
             tag: "テスト 5秒",
             position: position);

@@ -43,9 +43,10 @@ public partial class MainWindow
         }
 
         var resolved = ResolveServerRegion(current.ServerIp, now);
+        var gamePingMs = GamePing.FromMeasured(current.EstimatedPingMs);
         var (regionCode, correctedByPing) = GeoIpRegionMapper.ApplyPingRegionCorrection(
             resolved.RegionCode,
-            current.EstimatedPingMs,
+            gamePingMs,
             _settings.HighPingThresholdMs);
         var isGa = resolved.IsGlobalAccelerator;
         var usableFallbackLabel = !string.IsNullOrWhiteSpace(resolved.FallbackLocationLabel) &&
@@ -55,8 +56,8 @@ public partial class MainWindow
         var isLowPingSharedPool = regionCode is null &&
                                   usableFallbackLabel is null &&
                                   !isGa &&
-                                  current.EstimatedPingMs.HasValue &&
-                                  current.EstimatedPingMs.Value <= _settings.HighPingThresholdMs;
+                                  gamePingMs.HasValue &&
+                                  gamePingMs.Value < _settings.HighPingThresholdMs;
         var isTokyoAllowed = _lastStatus.AllowedRegions is null || _lastStatus.AllowedRegions.Contains("ap-northeast-1");
         var isLikelyAllowedTokyoSharedPool = isLowPingSharedPool && isTokyoAllowed;
         var regionDisplay = regionCode is not null
@@ -71,7 +72,7 @@ public partial class MainWindow
 
         var phase = current.IsMatch ? "試合中" : (current.IsLikelyLobby ? "ロビー" : "試合移行");
         var durationStr = DeadByQueueClient.FormatSecondsJa((int)current.DurationSeconds);
-        var pingPart = current.EstimatedPingMs.HasValue ? $" / 推定Ping: {current.EstimatedPingMs.Value}ms" : "";
+        var pingPart = gamePingMs.HasValue ? $" / 推定Ping: {gamePingMs.Value}ms" : "";
 
         CurrentMatchBarText.Text = $"現在接続中 [{phase}]: {regionDisplay}{pingPart} ({current.ServerIp}:{current.Port}) 経過 {durationStr}";
         MatchDetailCurrentText.Text = $"[{phase}] {regionDisplay}{pingPart} | IP: {current.ServerIp}:{current.Port} | 経過: {durationStr}";
@@ -79,7 +80,7 @@ public partial class MainWindow
         var connKey = $"{current.ServerIp}:{current.StartedUnixSeconds}";
         var protectionActive = _lastStatus.Health != ProtectionHealth.Disabled && _lastStatus.AllowedRegions is { Count: > 0 };
         var isOutsideAllowed = protectionActive && regionCode is not null && !_lastStatus.AllowedRegions!.Contains(regionCode);
-        var isHighPing = current.EstimatedPingMs.HasValue && current.EstimatedPingMs.Value > _settings.HighPingThresholdMs;
+        var isHighPing = gamePingMs.HasValue && gamePingMs.Value >= _settings.HighPingThresholdMs;
 
         if (isOutsideAllowed)
         {
@@ -97,7 +98,7 @@ public partial class MainWindow
         }
         else if (_settings.WarnOnHighPing && isHighPing)
         {
-            var pingVal = current.EstimatedPingMs!.Value;
+            var pingVal = gamePingMs!.Value;
             LiveWarningBanner.Visibility = Visibility.Visible;
             LiveWarningBanner.Background = (System.Windows.Media.Brush)FindResource("DangerBgBrush");
             LiveWarningBanner.BorderBrush = (System.Windows.Media.Brush)FindResource("DangerBrush");
@@ -143,9 +144,9 @@ public partial class MainWindow
             else if (isHighPing)
             {
                 severity = OverlaySeverity.Danger;
-                subHint = $"高Ping（{_settings.HighPingThresholdMs}ms超・韓国/海外鯖の可能性）";
+                subHint = $"高Ping（{_settings.HighPingThresholdMs}ms以上・韓国/海外鯖の可能性）";
             }
-            else if (!current.EstimatedPingMs.HasValue)
+            else if (!gamePingMs.HasValue)
             {
                 severity = OverlaySeverity.Info;
                 if (current.DurationSeconds >= 6 && current.TotalSentPackets == 0)
@@ -178,7 +179,7 @@ public partial class MainWindow
             }
 
             _lobbyOverlay.UpdateAndShow(
-                current.EstimatedPingMs,
+                gamePingMs,
                 regionDisplay,
                 subHint,
                 severity,
@@ -198,7 +199,7 @@ public partial class MainWindow
         UpdateNetworkDashboard(
             phase,
             shortRegion,
-            current.EstimatedPingMs,
+            gamePingMs,
             isOutsideAllowed,
             _settings.WarnOnHighPing && isHighPing,
             isUnknownAlert);
@@ -227,7 +228,7 @@ public partial class MainWindow
 
         ShowTrayBalloon(
             $"高Pingロビーを検知（推定 {pingMs} ms）",
-            $"閾値（{_settings.HighPingThresholdMs}ms）を超えています（判定: {regionDisplay}）。韓国・海外サーバーの可能性があるため、必要なら試合開始前に抜けてください。",
+            $"閾値（{_settings.HighPingThresholdMs}ms）以上です（判定: {regionDisplay}）。韓国・海外サーバーの可能性があるため、必要なら試合開始前に抜けてください。",
             WinForms.ToolTipIcon.Warning);
     }
 

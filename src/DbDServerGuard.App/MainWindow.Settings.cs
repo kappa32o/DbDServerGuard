@@ -1,4 +1,5 @@
 using System.Windows;
+using DbDServerGuard.Core;
 
 namespace DbDServerGuard.App;
 
@@ -38,7 +39,7 @@ public partial class MainWindow
                 _isLoadingUi = false;
                 _settings.Save(_settingsPath);
                 UpdatePingCalibrationStatusLabel();
-                SetFooter($"高Ping閾値を手動で {val}ms 超へ変更しました（自動調整OFF）。");
+                SetFooter($"高Ping閾値を手動で {val}ms 以上へ変更しました（自動調整OFF）。");
             }
         }
         else
@@ -116,17 +117,17 @@ public partial class MainWindow
         if (_settings.MeasuredTokyoPingMs.HasValue)
         {
             var seoulText = _settings.MeasuredSeoulPingMs.HasValue
-                ? $"{_settings.MeasuredSeoulPingMs.Value}ms"
+                ? $"{GamePing.FromMeasured(_settings.MeasuredSeoulPingMs.Value)}ms"
                 : "未計測";
             var mode = _settings.AutoPingThreshold ? "自動調整ON" : "手動指定";
             PingCalibrationStatusText.Text =
-                $"直近の実測: 東京 {_settings.MeasuredTokyoPingMs.Value}ms / ソウル {seoulText}（現在: {_settings.HighPingThresholdMs}ms 超・{mode}）";
+                $"直近の実測: 東京 {GamePing.FromMeasured(_settings.MeasuredTokyoPingMs.Value)}ms / ソウル {seoulText}（現在: {_settings.HighPingThresholdMs}ms 以上・{mode}）";
         }
         else
         {
             PingCalibrationStatusText.Text = _settings.AutoPingThreshold
                 ? "回線自動計測: 起動時に東京・ソウルを実測して閾値を自動調整します"
-                : $"手動設定中（現在: {_settings.HighPingThresholdMs}ms 超）";
+                : $"手動設定中（現在: {_settings.HighPingThresholdMs}ms 以上）";
         }
     }
 
