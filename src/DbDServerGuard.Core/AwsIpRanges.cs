@@ -207,13 +207,24 @@ public sealed class AwsIpRanges
             {
                 return null;
             }
-            return Parse(SafeFileIo.ReadAllTextBounded(cachePath, MaxAwsRangesBytes));
+            string json;
+            lock (CacheFileGate)
+            {
+                json = SafeFileIo.ReadAllTextBounded(cachePath, MaxAwsRangesBytes);
+            }
+            return Parse(json);
         }
         catch
         {
             return null;
         }
     }
+
+    /// <summary>
+    /// キャッシュファイルの読み書きを直列化する。
+    /// サービス起動時の更新と画面からの更新が重なると、同じファイルの置き換えが衝突して片方が失敗するため。
+    /// </summary>
+    private static readonly object CacheFileGate = new();
 
     /// <summary>
     /// ETagを使った条件付きGETで AWS ip-ranges.json を更新し、オフライン時はキャッシュへフォールバックする。
@@ -230,7 +241,10 @@ public sealed class AwsIpRanges
         {
             try
             {
-                etag = SafeFileIo.ReadAllTextBounded(etagPath, MaxEtagBytes).Trim();
+                lock (CacheFileGate)
+                {
+                    etag = SafeFileIo.ReadAllTextBounded(etagPath, MaxEtagBytes).Trim();
+                }
             }
             catch
             {
@@ -256,12 +270,14 @@ public sealed class AwsIpRanges
             var body = await BoundedHttp.ReadStringAsync(resp, MaxAwsRangesBytes, cancellationToken);
             var parsed = Parse(body);
 
-            SafeFileIo.WriteAllTextAtomic(cachePath, body);
-
             var newEtag = resp.Headers.ETag?.ToString();
-            if (!string.IsNullOrWhiteSpace(newEtag) && newEtag.Length <= MaxEtagBytes)
+            lock (CacheFileGate)
             {
-                SafeFileIo.WriteAllTextAtomic(etagPath, newEtag);
+                SafeFileIo.WriteAllTextAtomic(cachePath, body);
+                if (!string.IsNullOrWhiteSpace(newEtag) && newEtag.Length <= MaxEtagBytes)
+                {
+                    SafeFileIo.WriteAllTextAtomic(etagPath, newEtag);
+                }
             }
 
             return parsed;

@@ -124,11 +124,12 @@ public partial class MainWindow
         SetFooter("バックグラウンド機能をセットアップしています（管理者承認ダイアログを確認してください）...");
         try
         {
-            await ServiceIpcClient.RunElevatedInstallAsync(AppContext.BaseDirectory);
+            var warning = await ServiceIpcClient.RunElevatedInstallAsync(AppContext.BaseDirectory);
             _serviceConnected = true;
             UpdateServiceAvailabilityUi();
             await RefreshObservedStatusAsync();
             SetFooter("バックグラウンド機能のセットアップと起動が完了しました。");
+            ShowAdminWarning(warning);
 
             if (enableAutoStartAfterInstall == true)
             {
@@ -186,6 +187,15 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>管理操作は成功したが確認できなかった点があるとき、見落とさないようダイアログで伝える。</summary>
+    private static void ShowAdminWarning(string? warning)
+    {
+        if (warning is not null)
+        {
+            System.Windows.MessageBox.Show(warning, StartupDialogTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private async void UninstallService_Click(object sender, RoutedEventArgs e)
     {
         var answer = System.Windows.MessageBox.Show(
@@ -203,7 +213,7 @@ public partial class MainWindow
         SetFooter("バックグラウンド機能をアンインストールしています...");
         try
         {
-            await ServiceIpcClient.RunElevatedUninstallAsync();
+            var warning = await ServiceIpcClient.RunElevatedUninstallAsync();
             try { _startupService.Disable(); } catch { }
 
             _isLoadingUi = true;
@@ -215,6 +225,7 @@ public partial class MainWindow
             _connectedServiceVersion = null;
             UpdateServiceAvailabilityUi();
             SetFooter("バックグラウンド機能と自動起動登録を削除しました（hosts も通常モードへ戻しました）。");
+            ShowAdminWarning(warning);
         }
         catch (OperationCanceledException)
         {

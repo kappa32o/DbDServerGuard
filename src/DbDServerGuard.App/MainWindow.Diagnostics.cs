@@ -20,9 +20,10 @@ public partial class MainWindow
 
         try
         {
-            await ServiceIpcClient.RunElevatedResetHostsAsync();
+            var warning = await ServiceIpcClient.RunElevatedResetHostsAsync();
             await RefreshObservedStatusAsync();
             SetFooter("hosts ファイルを初期状態にリセットしました。");
+            ShowAdminWarning(warning);
         }
         catch (OperationCanceledException)
         {

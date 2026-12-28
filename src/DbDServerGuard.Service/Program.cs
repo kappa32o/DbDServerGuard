@@ -54,23 +54,17 @@ try
         case "--install":
         {
             var sourceDir = GetArgValue(args, "--source");
-            ServiceInstaller.Install(sourceDir);
-            Console.WriteLine("サービスの配置と登録が完了しました。");
-            return 0;
+            return ReportSuccess("サービスの配置と登録が完了しました。", ServiceInstaller.Install(sourceDir));
         }
 
         case "--uninstall":
         {
-            ServiceInstaller.Uninstall();
-            Console.WriteLine("サービスの停止と削除が完了しました。");
-            return 0;
+            return ReportSuccess("サービスの停止と削除が完了しました。", ServiceInstaller.Uninstall());
         }
 
         case "--reset-hosts":
         {
-            ServiceInstaller.ResetHosts();
-            Console.WriteLine("hosts ファイルを初期状態にリセットしました。");
-            return 0;
+            return ReportSuccess("hosts ファイルを初期状態にリセットしました。", ServiceInstaller.ResetHosts());
         }
 
         case "--save-regions":
@@ -99,6 +93,18 @@ catch (Exception ex)
 {
     Console.Error.WriteLine(ex.Message);
     return ServiceExitCodes.GeneralError;
+}
+
+// 警告があれば標準エラーに書き、成功（警告あり）の終了コードで画面へ伝える
+static int ReportSuccess(string message, string? warning)
+{
+    Console.WriteLine(message);
+    if (warning is null)
+    {
+        return ServiceExitCodes.Success;
+    }
+    Console.Error.WriteLine(warning);
+    return ServiceExitCodes.SucceededWithFirewallWarning;
 }
 
 static string? GetArgValue(string[] arguments, string flag)

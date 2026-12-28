@@ -12,7 +12,8 @@ if (Get-Process -Name "DbDServerGuard" -ErrorAction SilentlyContinue) {
 
 if (Test-Path $installedSvc) {
     & $installedSvc --uninstall
-    if ($LASTEXITCODE -ne 0) {
+    # 20 = 成功（旧 FW ルールの有無だけ確認できず。詳細は上に表示済み）
+    if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 20) {
         exit $LASTEXITCODE
     }
 }

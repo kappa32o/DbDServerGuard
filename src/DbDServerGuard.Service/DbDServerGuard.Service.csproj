@@ -10,6 +10,8 @@
     <RootNamespace>DbDServerGuard.Service</RootNamespace>
     <AssemblyName>DbDServerGuard.Service</AssemblyName>
     <Version>1.1.0</Version>
+    <!-- 4 桁目は IpcConstants.ServiceVersion の svcN と揃える（古い版での上書き防止に使う） -->
+    <FileVersion>1.1.0.3</FileVersion>
     <AssemblyTitle>DbDServerGuard Protection Service</AssemblyTitle>
     <Product>DbDServerGuard</Product>
     <Description>Dead by Daylight サーバー制御・ETW監視を行う LocalSystem バックグラウンドサービス</Description>

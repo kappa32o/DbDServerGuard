@@ -66,8 +66,9 @@ public static class ServiceInstaller
     /// <summary>
     /// 配布元フォルダから Program Files へ配置し、ACL を強化したうえで
     /// LocalSystem Windows サービスを登録・起動する。
+    /// 成功したが旧 FW ルールの有無を確認できなかった場合は警告文字列を返す。
     /// </summary>
-    public static void Install(string? sourceDirectory = null)
+    public static string? Install(string? sourceDirectory = null)
     {
         var source = Path.TrimEndingDirectorySeparator(Path.GetFullPath(sourceDirectory ?? AppContext.BaseDirectory));
         var target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(TargetDirectory));
@@ -97,12 +98,11 @@ public static class ServiceInstaller
             }
         }
 
-        // 配置やサービス停止を行う前に、旧バージョン（v1.0.0）由来の FW ルールを掃除する。
-        // 見つかった旧ルールを削除できない場合は、ファイルを一切書き換えずに中断する（確認不能時は警告のみで続行）。
-        CleanupLegacyArtifactsOnInstall(dataDir: null);
+        // 何かを変更する前に、配置済みの新しい版を古い版で上書きしようとしていないか確認する
+        EnsureNotDowngrade(Path.Combine(source, ServiceExeName), TargetServiceExecutable);
 
-        // 既存サービスが動いていれば上書き前に停止する（途中で失敗したら再起動して復帰を試みる）
-        var wasRunning = StopServiceIfRunning();
+        // 旧ルールの掃除と既存サービスの停止（途中で失敗したら再起動して復帰を試みる）
+        var (wasRunning, warning) = StopServiceAndCleanLegacyRules(StopServiceIfRunning, StartServiceAndWait);
         try
         {
             if (!string.Equals(source, target, StringComparison.OrdinalIgnoreCase))
@@ -145,33 +145,108 @@ public static class ServiceInstaller
             // Windows サービスの登録（または設定更新）と起動
             RegisterOrUpdateWindowsService();
             StartServiceAndWait();
+            return warning;
         }
         catch
         {
             if (wasRunning)
             {
-                try { StartServiceAndWait(); } catch { }
+                TryRestartService(StartServiceAndWait);
             }
             throw;
         }
     }
 
     /// <summary>
-    /// 保護（hosts 制限および旧バージョン由来の FW ルール）を解除したうえで Windows サービスと旧タスクスケジューラを削除する。
-    /// 解除に失敗した場合は制限が残ったままにしないようサービスを残して中断する。
+    /// 配置済みのサービスのほうが新しければ、上書きせずに中断する。
+    /// 未配置、または配置済みファイルの版を読み取れない場合は、修復できるよう続行を許可する。
     /// </summary>
-    public static void Uninstall()
+    internal static void EnsureNotDowngrade(string sourceServiceExe, string installedServiceExe)
     {
-        var wasRunning = StopServiceIfRunning();
+        // ソース側の不足は、後続の必須ファイル検査で具体的な理由とともに報告する
+        if (!File.Exists(sourceServiceExe) || ReadFileVersion(installedServiceExe) is not { } installed)
+        {
+            return;
+        }
+
+        var source = ReadFileVersion(sourceServiceExe);
+        if (source is null || source < installed)
+        {
+            throw new ServiceAdminException(
+                ServiceExitCodes.DowngradeBlocked,
+                $"インストール済みの版（{installed}）より古い版（{source?.ToString() ?? "不明"}）では上書きできません。");
+        }
+    }
+
+    private static Version? ReadFileVersion(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+        var info = FileVersionInfo.GetVersionInfo(path);
+        return string.IsNullOrWhiteSpace(info.FileVersion)
+            ? null
+            : new Version(info.FileMajorPart, info.FileMinorPart, info.FileBuildPart, info.FilePrivatePart);
+    }
+
+    /// <summary>
+    /// 旧バージョン（v1.0.0）由来の FW ルールを、サービス停止の前後で 2 回掃除する。
+    /// - 停止前: 削除できないと分かれば、サービスもファイルも変えずに中断する。
+    /// - 停止後: 停止するまでの間に旧サービスが作り直したルールを取り除く。失敗したらサービスを元に戻す。
+    /// </summary>
+    internal static (bool WasRunning, string? Warning) StopServiceAndCleanLegacyRules(
+        Func<bool> stopService,
+        Action restartService,
+        Func<LegacyFirewallCleanupResult>? cleanupLegacyFirewall = null)
+    {
+        CleanupLegacyArtifactsOnInstall(dataDir: null, cleanupLegacyFirewall);
+        var wasRunning = stopService();
         try
         {
-            DisableProtectionBeforeUninstall();
+            return (wasRunning, CleanupLegacyArtifactsOnInstall(dataDir: null, cleanupLegacyFirewall));
+        }
+        catch
+        {
+            if (wasRunning)
+            {
+                TryRestartService(restartService);
+            }
+            throw;
+        }
+    }
+
+    /// <summary>元の失敗理由を上書きしないよう、再起動の失敗は例外にせず記録だけ残す。</summary>
+    private static void TryRestartService(Action restartService)
+    {
+        try
+        {
+            restartService();
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"サービスの再起動にも失敗しました: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// 保護（hosts 制限および旧バージョン由来の FW ルール）を解除したうえで Windows サービスと旧タスクスケジューラを削除する。
+    /// 解除に失敗した場合は制限が残ったままにしないようサービスを残して中断する。
+    /// 成功したが旧 FW ルールの有無を確認できなかった場合は警告文字列を返す。
+    /// </summary>
+    public static string? Uninstall()
+    {
+        var wasRunning = StopServiceIfRunning();
+        string? warning;
+        try
+        {
+            warning = DisableProtectionBeforeUninstall();
         }
         catch (Exception ex)
         {
             if (wasRunning)
             {
-                try { StartServiceAndWait(); } catch { }
+                TryRestartService(StartServiceAndWait);
             }
             throw new ServiceAdminException(
                 ServiceExitCodes.ProtectionCleanupFailed,
@@ -189,6 +264,7 @@ public static class ServiceInstaller
                 ServiceExitCodes.ServiceControlFailed,
                 $"サービスの削除に失敗しました（code={exitCode}）: {detail.Trim()}");
         }
+        return warning;
     }
 
     /// <summary>
@@ -226,7 +302,7 @@ public static class ServiceInstaller
         }
     }
 
-    internal static void DisableProtectionBeforeUninstall(
+    internal static string? DisableProtectionBeforeUninstall(
         WindowsHostsService? hostsService = null,
         Func<LegacyFirewallCleanupResult>? cleanupLegacyFirewall = null,
         string? dataDir = null,
@@ -237,17 +313,16 @@ public static class ServiceInstaller
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
         var engine = new ProtectionEngine(hosts, http, Path.Combine(resolvedDataDir, "aws-ip-ranges.json"), cleanupLegacyFirewall);
         var (catalog, _) = RegionCatalog.LoadOrBuiltIn(regionsPath ?? TargetRegionsPath);
-        engine.DisableAll(catalog);
-
-        var lastApplyPath = Path.Combine(resolvedDataDir, "last-apply.json");
-        if (File.Exists(lastApplyPath) && !SafeFileIo.IsReparsePoint(lastApplyPath))
-        {
-            File.Delete(lastApplyPath);
-        }
+        var warning = engine.DisableAll(catalog);
+        RemoveLegacyLastApplyFile(resolvedDataDir);
+        return warning;
     }
 
-    /// <summary>都度 UAC で呼ばれる破壊的操作: hosts ファイルを Windows 初期状態にリセットする。</summary>
-    public static void ResetHosts()
+    /// <summary>
+    /// 都度 UAC で呼ばれる破壊的操作: hosts ファイルを Windows 初期状態にリセットする。
+    /// 成功したが旧 FW ルールの有無を確認できなかった場合は警告文字列を返す。
+    /// </summary>
+    public static string? ResetHosts()
     {
         try
         {
@@ -255,13 +330,9 @@ public static class ServiceInstaller
             var hostsService = new WindowsHostsService(Path.Combine(dataDir, "hosts-backups"));
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
             var engine = new ProtectionEngine(hostsService, http, Path.Combine(dataDir, "aws-ip-ranges.json"));
-            engine.ResetHostsToDefault();
-
-            var lastApplyPath = Path.Combine(dataDir, "last-apply.json");
-            if (File.Exists(lastApplyPath) && !SafeFileIo.IsReparsePoint(lastApplyPath))
-            {
-                File.Delete(lastApplyPath);
-            }
+            var warning = engine.ResetHostsToDefault();
+            RemoveLegacyLastApplyFile(dataDir);
+            return warning;
         }
         catch (Exception ex) when (ex is not ServiceAdminException)
         {

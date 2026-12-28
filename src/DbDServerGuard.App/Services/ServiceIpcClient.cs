@@ -20,6 +20,9 @@ public sealed class ServiceIpcClient
     private const uint ScManagerConnect = 0x0001;
     private const uint ServiceQueryStatus = 0x0004;
     private const int ScStatusProcessInfo = 0;
+    private const int RetryConnectTimeoutMs = 1_000;
+    private const int RetryDelayMinMs = 40;
+    private const int RetryDelayMaxMs = 120;
 
     private readonly string _pipeName;
     private readonly bool _verifyServiceProcess;
@@ -77,6 +80,11 @@ public sealed class ServiceIpcClient
             IpcConstants.DefaultTimeoutMs,
             cancellationToken);
 
+    /// <summary>
+    /// 要求を送って応答を受け取る。
+    /// サービスの接続枠（1 プロセス 2 本）に同時要求が重なると応答前に切断されるため、その場合だけ 1 回送り直す。
+    /// どのコマンドも繰り返して同じ結果になるので、処理後の切断で送り直しても害はない。
+    /// </summary>
     public async Task<IpcResponse> SendAsync(
         IpcRequest request,
         int timeoutMs = IpcConstants.DefaultTimeoutMs,
@@ -85,13 +93,27 @@ public sealed class ServiceIpcClient
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         cts.CancelAfter(timeoutMs);
 
+        try
+        {
+            return await SendOnceAsync(request, timeoutMs, cts).ConfigureAwait(false);
+        }
+        catch (IOException) when (!cts.IsCancellationRequested)
+        {
+            // 同時に切断された要求どうしが再び重ならないよう、待ち時間をばらつかせる
+            await Task.Delay(Random.Shared.Next(RetryDelayMinMs, RetryDelayMaxMs), cts.Token).ConfigureAwait(false);
+            return await SendOnceAsync(request, Math.Min(timeoutMs, RetryConnectTimeoutMs), cts).ConfigureAwait(false);
+        }
+    }
+
+    private async Task<IpcResponse> SendOnceAsync(IpcRequest request, int connectTimeoutMs, CancellationTokenSource cts)
+    {
         await using var client = new NamedPipeClientStream(
             serverName: ".",
             pipeName: _pipeName,
             direction: PipeDirection.InOut,
             options: PipeOptions.Asynchronous);
 
-        await client.ConnectAsync(timeoutMs, cts.Token).ConfigureAwait(false);
+        await client.ConnectAsync(connectTimeoutMs, cts.Token).ConfigureAwait(false);
 
         if (_verifyServiceProcess)
         {
@@ -185,8 +207,11 @@ public sealed class ServiceIpcClient
                "配布用フォルダ（dist\\win-x64 など一式が入ったフォルダ）の DbDServerGuard.exe から起動してください。";
     }
 
-    /// <summary>都度 UAC: Program Files へ配置して LocalSystem Windows サービスを登録・起動する。</summary>
-    public static Task RunElevatedInstallAsync(string? sourceDirectory = null)
+    /// <summary>
+    /// 都度 UAC: Program Files へ配置して LocalSystem Windows サービスを登録・起動する。
+    /// 成功したが利用者に伝えるべき警告がある場合は、その文言を返す（アンインストールと hosts 初期化も同じ）。
+    /// </summary>
+    public static Task<string?> RunElevatedInstallAsync(string? sourceDirectory = null)
     {
         var source = Path.TrimEndingDirectorySeparator(Path.GetFullPath(sourceDirectory ?? AppContext.BaseDirectory));
         if (ValidateInstallSource(source) is string problem)
@@ -198,14 +223,14 @@ public sealed class ServiceIpcClient
     }
 
     /// <summary>都度 UAC: 保護解除と Windows サービスの停止・削除を行う。</summary>
-    public static Task RunElevatedUninstallAsync()
+    public static Task<string?> RunElevatedUninstallAsync()
     {
         var svcExe = ResolveServiceExecutable(preferLocal: false);
         return RunElevatedServiceCommandAsync(svcExe, "--uninstall");
     }
 
     /// <summary>都度 UAC: hosts ファイルを Windows 初期状態へリセットする。</summary>
-    public static Task RunElevatedResetHostsAsync()
+    public static Task<string?> RunElevatedResetHostsAsync()
     {
         var svcExe = ResolveServiceExecutable(preferLocal: false);
         return RunElevatedServiceCommandAsync(svcExe, "--reset-hosts");
@@ -241,7 +266,15 @@ public sealed class ServiceIpcClient
             $"サービス実行ファイル（{ServiceExeName}）が見つかりません。配布フォルダに同梱されているか確認してください。");
     }
 
-    private static async Task RunElevatedServiceCommandAsync(string serviceExePath, string arguments)
+    /// <summary>管理操作の終了コードを解釈する。成功なら null、警告付き成功なら警告文を返し、失敗なら例外を投げる。</summary>
+    public static string? InterpretAdminExitCode(int exitCode) => exitCode switch
+    {
+        ServiceExitCodes.Success => null,
+        ServiceExitCodes.SucceededWithFirewallWarning => ServiceExitCodes.Describe(exitCode),
+        _ => throw new InvalidOperationException(ServiceExitCodes.Describe(exitCode)),
+    };
+
+    private static async Task<string?> RunElevatedServiceCommandAsync(string serviceExePath, string arguments)
     {
         var psi = new ProcessStartInfo
         {
@@ -257,10 +290,7 @@ public sealed class ServiceIpcClient
             using var proc = Process.Start(psi)
                 ?? throw new InvalidOperationException("管理操作プロセスを起動できませんでした。");
             await proc.WaitForExitAsync().ConfigureAwait(false);
-            if (proc.ExitCode != 0)
-            {
-                throw new InvalidOperationException(ServiceExitCodes.Describe(proc.ExitCode));
-            }
+            return InterpretAdminExitCode(proc.ExitCode);
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) // ERROR_CANCELLED（UAC キャンセル）
         {

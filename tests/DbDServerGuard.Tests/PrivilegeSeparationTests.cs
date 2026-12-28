@@ -39,6 +39,7 @@ internal static class PrivilegeSeparationTests
         test("権限分離: DbDServerGuard.App の app.manifest は asInvoker（通常権限）になっている", AppManifestIsAsInvoker);
         test("権限分離: 偽サービスパイプ接続時に PID 検証が UnauthorizedAccessException で拒否する", ClientRejectsUnregisteredPipeServer);
         test("権限分離: ValidateInstallSource は必須ファイル不足を UAC 前に検知する", ValidateInstallSourceChecksRequiredFiles);
+        SetupAndRetryTests.RunAll(test);
     }
 
     private static void IpcFramingEnforcesBounds()
@@ -598,7 +599,7 @@ internal static class PrivilegeSeparationTests
         Check(IpcConstants.CompareServiceVersion(missing.ServiceVersion) == ServiceVersionComparison.Unknown, "欠落を Unknown と判定できなかった");
         Check(IpcConstants.CompareServiceVersion("1.0.0-svc1") == ServiceVersionComparison.ServiceOlder, "旧版を ServiceOlder と判定できなかった");
         Check(IpcConstants.CompareServiceVersion("1.2.0-svc3") == ServiceVersionComparison.ServiceNewer, "新版を ServiceNewer と判定できなかった");
-        Check(IpcConstants.CompareServiceVersion("1.1.0-svc3") == ServiceVersionComparison.ServiceNewer, "同一アプリの新しい svc 版を ServiceNewer と判定できなかった");
+        Check(IpcConstants.CompareServiceVersion("1.1.0-svc99") == ServiceVersionComparison.ServiceNewer, "同一アプリの新しい svc 版を ServiceNewer と判定できなかった");
         Check(IpcConstants.CompareServiceVersion(IpcConstants.ServiceVersion) == ServiceVersionComparison.Match, "同一版を Match と判定できなかった");
         Check(!IpcConstants.IsServiceVersionMismatch(IpcConstants.ServiceVersion), "同一版を誤って不一致と判定した");
     }
