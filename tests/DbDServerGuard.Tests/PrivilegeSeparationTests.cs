@@ -524,6 +524,12 @@ internal static class PrivilegeSeparationTests
         var plantedCache = Path.Combine(target, "aws-ip-ranges.json");
         File.WriteAllText(plantedCache, "{\"fake\":true}");
 
+        // 管理者権限（CI など）では既定の所有者が Administrators になるため、実行ユーザー本人を明示する。
+        var targetInfo = new DirectoryInfo(target);
+        var ownerSecurity = new System.Security.AccessControl.DirectorySecurity();
+        ownerSecurity.SetOwner(System.Security.Principal.WindowsIdentity.GetCurrent().User!);
+        targetInfo.SetAccessControl(ownerSecurity);
+
         var quarantined = ProtectedDataDirectory.QuarantineIfUntrustedOwner(target);
         Check(quarantined, "一般ユーザー所有の既存フォルダが退避されなかった");
         Check(!Directory.Exists(target), "元の場所にフォルダが残っている");
