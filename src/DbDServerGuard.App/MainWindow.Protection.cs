@@ -53,7 +53,7 @@ public partial class MainWindow
             }
             else
             {
-                SetFooter(L.T("DbD起動確認: 今回はブロックを有効化しませんでした。"));
+                SetFooter(L.T("今回はサーバーを制限せずに遊びます。"));
             }
         }
         finally
@@ -149,7 +149,7 @@ public partial class MainWindow
                 await RefreshObservedStatusAsync();
             }
             SetFooter(string.IsNullOrWhiteSpace(resp.Warning)
-                ? L.T("通常モードへ戻し、DNSをフラッシュしました。")
+                ? L.T("通常モードに戻し、DNS キャッシュをクリアしました。")
                 : L.F("通常モードへ戻しました（注意: {0}）", resp.Warning));
         }
         catch (Exception ex)

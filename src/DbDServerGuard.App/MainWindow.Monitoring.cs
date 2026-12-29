@@ -48,9 +48,9 @@ public partial class MainWindow
                     {
                         ApplyServiceStatusDto(resp.Status);
                         SetFooter(string.IsNullOrWhiteSpace(resp.Warning)
-                            ? L.T("DbDの終了を検知したため、通常モードへ自動解除しました。")
-                            : L.F("DbDの終了を検知して hosts を自動解除しました（注意: {0}）", resp.Warning));
-                        ShowTrayBalloon(L.T("自動解除しました"), L.T("DbDの終了を検知したため、hosts を元に戻しました。"), WinForms.ToolTipIcon.Info);
+                            ? L.T("DbD が終了したので、通常モードに戻しました。")
+                            : L.F("DbD が終了したので、hosts の制限を解除しました（注意: {0}）", resp.Warning));
+                        ShowTrayBalloon(L.T("自動解除しました"), L.T("DbD が終了したので、hosts を元に戻しました。"), WinForms.ToolTipIcon.Info);
                     }
                     else
                     {

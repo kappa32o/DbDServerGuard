@@ -35,12 +35,12 @@ public partial class LaunchPromptWindow : Window
         {
             PrimaryOnlyButton.Visibility = Visibility.Collapsed;
             LateNightButton.Visibility = Visibility.Collapsed;
-            QuestionText.Text = L.T("接続モードを選んでください（クリックすると即座に適用されます）。");
+            QuestionText.Text = L.T("接続モードを選んでください（クリックするとすぐに適用されます）。");
         }
 
         AutoDisableHintText.Text = autoDisableOnGameExit
-            ? L.T("※DbD終了を検知すると自動でブロックが解除されます（設定タブで変更可能）")
-            : L.T("※DbD終了時の自動解除は現在OFFになっています（設定タブで変更可能）");
+            ? L.T("※DbD を終了すると自動で解除されます（設定タブで変更できます）")
+            : L.T("※DbD 終了時の自動解除は OFF になっています（設定タブで変更できます）");
     }
 
     private void PrimaryOnly_Click(object sender, RoutedEventArgs e)
@@ -51,7 +51,7 @@ public partial class LaunchPromptWindow : Window
 
     private void LateNight_Click(object sender, RoutedEventArgs e)
     {
-        Selection = new LaunchPromptSelection(PresetRegions.PrimaryAndBackup, L.T("過疎時・安定（%primary%＋%backup%）"));
+        Selection = new LaunchPromptSelection(PresetRegions.PrimaryAndBackup, L.T("過疎時向け（%primary%＋%backup%）"));
         DialogResult = true;
     }
 

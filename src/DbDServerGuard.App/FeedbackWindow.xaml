@@ -15,7 +15,7 @@
 
     <StackPanel x:Name="FormPanel" Margin="0,0,0,14">
       <Button Content="{l:Tr 'フォームで送る（アカウント不要）'}" Click="OpenForm_Click" Style="{StaticResource PrimaryButtonStyle}" />
-      <TextBlock Text="{l:Tr '名前やメールアドレスを書かずに送れます。要望は、名前や連絡先を除いて要約し、公開の一覧に載せます。'}"
+      <TextBlock Text="{l:Tr '名前もメールアドレスも不要です。いただいた要望は、名前や連絡先を除いて要約し、公開リストに載せます。'}"
                  FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="2,4,0,0" />
     </StackPanel>
 
@@ -23,7 +23,7 @@
     <TextBlock Text="{l:Tr '内容と GitHub のユーザー名は、誰でも見られます。'}"
                FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="2,4,0,14" />
 
-    <TextBlock Text="{l:Tr '※ブラウザーでページを開きます。アプリが渡すのはアプリの版番号だけです。IP アドレス、設定、マッチ履歴は渡しません。'}"
+    <TextBlock Text="{l:Tr '※ブラウザーでページを開きます。アプリから渡すのはバージョン情報だけで、IP アドレス、設定、マッチ履歴は渡しません。'}"
                FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
 
     <!-- 開けなかったときに、アドレスを選んでコピーできるようにする -->

@@ -16,9 +16,9 @@
       <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
         <StackPanel>
           <TextBlock x:Name="CardTitleText" Text="{l:Tr '初回のみ行う設定'}" FontWeight="SemiBold" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,6" />
-          <TextBlock x:Name="Bullet1Text" Text="{l:Tr '・安全な場所（Program Files）へ配置し、バックグラウンド機能（hosts誘導・ETW監視）を登録します。'}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4" />
-          <TextBlock x:Name="Bullet2Text" Text="{l:Tr '・次の Windows 管理者確認（UAC）で「はい」を押すだけで完了します。次回以降は UAC 不要です。'}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4" />
-          <TextBlock x:Name="Bullet3Text" Text="{l:Tr '・DbD の起動で「%primaryCountry%サーバー優先」の確認、終了で自動解除が働きます。'}" FontSize="12" TextWrapping="Wrap" />
+          <TextBlock x:Name="Bullet1Text" Text="{l:Tr '・Program Files にインストールし、バックグラウンド機能（hosts の変更と ETW 監視）を登録します。'}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4" />
+          <TextBlock x:Name="Bullet2Text" Text="{l:Tr '・次に出る Windows の確認画面（UAC）で「はい」を押せば完了です。次回から UAC は出ません。'}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4" />
+          <TextBlock x:Name="Bullet3Text" Text="{l:Tr '・DbD を起動すると「%primaryCountry%サーバー優先」にするかを確認し、終了すると自動で解除します。'}" FontSize="12" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
 

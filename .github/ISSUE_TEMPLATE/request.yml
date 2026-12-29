@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        この内容は誰でも見られます。IP アドレス、名前、ファイルの場所（`C:\Users\...`）は書かないでください。
+        投稿した内容は誰でも見られます。IP アドレス、名前、ファイルのパス（`C:\Users\...`）は書かないでください。
 
         [English](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.en.yml) ・ [한국어](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.ko.yml)
   - type: dropdown
@@ -27,4 +27,4 @@ body:
   - type: input
     id: version
     attributes:
-      label: アプリの版
+      label: アプリのバージョン

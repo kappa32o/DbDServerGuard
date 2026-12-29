@@ -25,7 +25,7 @@
     <TextBlock Text="{l:Tr '優先するサーバー'}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,4" />
     <ComboBox x:Name="PrimaryComboBox" DisplayMemberPath="Label" SelectedValuePath="Code" SelectionChanged="Selection_Changed" Margin="0,0,0,12" />
 
-    <TextBlock Text="{l:Tr '人が少ないときに足すサーバー'}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,4" />
+    <TextBlock Text="{l:Tr '過疎時に追加するサーバー'}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,4" />
     <ComboBox x:Name="BackupComboBox" DisplayMemberPath="Label" SelectedValuePath="Code" SelectionChanged="Selection_Changed" Margin="0,0,0,12" />
 
     <TextBlock x:Name="StatusText" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" MinHeight="34" Margin="0,0,0,6" />
@@ -33,7 +33,7 @@
                FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
 
     <DockPanel Margin="0,6,0,0" LastChildFill="False">
-      <Button x:Name="MeasureButton" DockPanel.Dock="Left" Content="{l:Tr '測って近い順に選ぶ'}" Click="Measure_Click" Style="{StaticResource SecondaryButtonStyle}" />
+      <Button x:Name="MeasureButton" DockPanel.Dock="Left" Content="{l:Tr 'Ping を測って近い順に選ぶ'}" Click="Measure_Click" Style="{StaticResource SecondaryButtonStyle}" />
       <Button x:Name="SaveButton" DockPanel.Dock="Right" Content="{l:Tr '決定'}" Click="Save_Click" Style="{StaticResource PrimaryButtonStyle}" IsEnabled="False" MinWidth="90" />
       <Button DockPanel.Dock="Right" Content="{l:Tr 'あとで選ぶ'}" IsCancel="True" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
     </DockPanel>

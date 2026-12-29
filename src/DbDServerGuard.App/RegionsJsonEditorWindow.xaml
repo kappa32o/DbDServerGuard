@@ -18,7 +18,7 @@
 
     <StackPanel Grid.Row="0" Margin="0,0,0,8">
       <TextBlock x:Name="PathText" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
-      <TextBlock Text="{l:Tr '※外部エディタを管理者権限で起動せず、アプリ内で安全に検証・保存します。AWS / GameLift ドメインのみ許可されます。'}"
+      <TextBlock Text="{l:Tr '※管理者権限でエディタを開かなくても、アプリ内で内容を確認して保存できます。使えるのは AWS / GameLift のドメインだけです。'}"
                  FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
     </StackPanel>
 

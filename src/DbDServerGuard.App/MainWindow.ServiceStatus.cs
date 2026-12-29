@@ -44,7 +44,7 @@ public partial class MainWindow
         if (!_serviceConnected)
         {
             ServiceUnavailableText.Text =
-                L.T("バックグラウンド機能に接続できません。初回セットアップを行うと、以降は UAC なしで自動誘導とロビー監視を利用できます。");
+                L.T("バックグラウンド機能に接続できません。初回セットアップを済ませると、次からは UAC なしでサーバーの切り替えとロビーの監視を使えます。");
             SetupServiceButton.Content = L.T("バックグラウンド機能をセットアップ（初回のみ管理者承認）");
             SetupServiceButton.Visibility = Visibility.Visible;
             ServiceUnavailableBanner.Visibility = Visibility.Visible;
@@ -53,7 +53,7 @@ public partial class MainWindow
 
         if (_serviceVersionComparison is ServiceVersionComparison.ServiceOlder or ServiceVersionComparison.Unknown)
         {
-            var verLabel = _connectedServiceVersion ?? L.T("不明（旧版）");
+            var verLabel = _connectedServiceVersion ?? L.T("不明（旧バージョン）");
             ServiceUnavailableText.Text =
                 L.F("バックグラウンド機能が古いバージョンです（現在: {0} / 画面: {1}）。右のボタンから更新してください。", verLabel, IpcConstants.ServiceVersion);
             SetupServiceButton.Content = L.T("バックグラウンド機能を更新（管理者承認）");
@@ -64,9 +64,9 @@ public partial class MainWindow
 
         if (_serviceVersionComparison == ServiceVersionComparison.ServiceNewer)
         {
-            var verLabel = _connectedServiceVersion ?? L.T("新版");
+            var verLabel = _connectedServiceVersion ?? L.T("新しいバージョン");
             ServiceUnavailableText.Text =
-                L.F("起動中の画面がバックグラウンド機能より古いバージョンです（機能: {0} / 画面: {1}）。新しい配布版または Program Files の DbDServerGuard.exe を起動してください。", verLabel, IpcConstants.ServiceVersion);
+                L.F("起動中のアプリは、バックグラウンド機能より古いバージョンです（バックグラウンド機能: {0} / アプリ: {1}）。最新版か、Program Files の DbDServerGuard.exe を起動してください。", verLabel, IpcConstants.ServiceVersion);
             SetupServiceButton.Visibility = Visibility.Collapsed;
             ServiceUnavailableBanner.Visibility = Visibility.Visible;
             return;

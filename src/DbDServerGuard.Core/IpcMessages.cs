@@ -130,7 +130,7 @@ public static class ServiceExitCodes
         ServiceControlFailed => L.T("Windows サービスの登録・起動・停止・削除に失敗しました（終了コード: 13）。"),
         HostsResetFailed => L.T("hosts ファイルの初期化に失敗しました（終了コード: 14）。"),
         MissingRequiredFiles => L.T("配置に必要なファイル（DbDServerGuard.exe / DbDServerGuard.Service.exe / regions.json）が不足しています（終了コード: 15）。"),
-        DowngradeBlocked => L.T("インストール済みのバックグラウンド機能のほうが新しいため、上書きせずに中止しました（終了コード: 16）。新しい配布版を使ってください。"),
+        DowngradeBlocked => L.T("インストール済みのバックグラウンド機能のほうが新しいため、上書きせずに中止しました（終了コード: 16）。最新版を使ってください。"),
         UpdateVerificationFailed => L.T("更新ファイルが本物か確認できなかったため、何も変更せずに中止しました（終了コード: 17）。"),
         SucceededWithFirewallWarning =>
             L.T("処理は完了しましたが、Windows ファイアウォールの状態を確認できませんでした（終了コード: 20）。\nv1.0.0 の厳格モードを使っていた場合は、旧ルールが残っている可能性があります。ファイアウォールを有効に戻したあと、「DbDServerGuard RegionLock」グループの規則が残っていれば削除してください。"),

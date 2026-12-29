@@ -12,15 +12,15 @@
 
   <Border Padding="18">
     <StackPanel>
-      <TextBlock Text="{l:Tr 'Dead by Daylight の起動を検知しました'}" FontSize="16" FontWeight="Bold" Margin="0,0,0,4" />
-      <TextBlock x:Name="QuestionText" Text="{l:Tr '今回のプレイに合わせて、%primaryCountry%サーバー優先モードを有効化しますか？（クリックすると即座に適用されます）'}"
+      <TextBlock Text="{l:Tr 'Dead by Daylight が起動しました'}" FontSize="16" FontWeight="Bold" Margin="0,0,0,4" />
+      <TextBlock x:Name="QuestionText" Text="{l:Tr '今回は%primaryCountry%サーバーを優先しますか？（クリックするとすぐに適用されます）'}"
                  FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
 
       <!-- 選択肢1: 優先地域のみ -->
       <Button x:Name="PrimaryOnlyButton" Click="PrimaryOnly_Click" HorizontalContentAlignment="Stretch" Margin="0,0,0,8" Padding="14,10" Style="{StaticResource PrimaryButtonStyle}">
         <StackPanel>
           <TextBlock Text="{l:Tr '%primaryCountry%サーバー優先（%primary%のみ・おすすめ）'}" FontWeight="Bold" FontSize="13.5" Foreground="White" />
-          <TextBlock Text="{l:Tr 'hosts 誘導で%primaryCountry%サーバーへ繋がりやすくします。ソロ・パーティーどちらでも安全に使えます。'}"
+          <TextBlock Text="{l:Tr 'hosts を使って%primaryCountry%サーバーにつながりやすくします。ソロでもパーティーでも安全に使えます。'}"
                      FontSize="11.5" Foreground="#E2E8F0" TextWrapping="Wrap" Margin="0,3,0,0" />
         </StackPanel>
       </Button>
@@ -28,8 +28,8 @@
       <!-- 選択肢2: 過疎時・安定 -->
       <Button x:Name="LateNightButton" Click="LateNight_Click" HorizontalContentAlignment="Stretch" Margin="0,0,0,8" Padding="14,10" Style="{StaticResource SecondaryButtonStyle}">
         <StackPanel>
-          <TextBlock Text="{l:Tr '過疎時・安定（%primary%＋%backup%）'}" FontWeight="Bold" FontSize="13.5" Foreground="{DynamicResource TextPrimaryBrush}" />
-          <TextBlock Text="{l:Tr '深夜など%primary%だけでマッチしにくい時間帯向けです。'}"
+          <TextBlock Text="{l:Tr '過疎時向け（%primary%＋%backup%）'}" FontWeight="Bold" FontSize="13.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+          <TextBlock Text="{l:Tr '深夜など、%primary%だけではマッチしにくい時間帯に使います。'}"
                      FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
         </StackPanel>
       </Button>

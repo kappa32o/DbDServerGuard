@@ -60,7 +60,7 @@
             </Grid.RowDefinitions>
 
             <DockPanel Grid.Row="0" Margin="0,0,0,6">
-              <TextBlock Text="{l:Tr '通信経路ステータス（リアルタイム）'}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="{l:Tr '接続の状態（リアルタイム）'}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
               <Border x:Name="NwServiceBadgeBorder" DockPanel.Dock="Right" CornerRadius="10" Padding="8,2" Background="{DynamicResource MutedBadgeBgBrush}">
                 <TextBlock x:Name="NwServiceBadgeText" Text="{l:Tr 'バックグラウンド機能: 確認中'}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
               </Border>
@@ -96,7 +96,7 @@
                 <StackPanel>
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse x:Name="NwNodeHostsDot" Width="7" Height="7" Fill="{DynamicResource TextSecondaryBrush}" Margin="0,0,5,0" />
-                    <TextBlock Text="{l:Tr 'hosts 案内'}" FontSize="11" FontWeight="Bold" />
+                    <TextBlock Text="{l:Tr 'hosts 設定'}" FontSize="11" FontWeight="Bold" />
                   </StackPanel>
                   <TextBlock x:Name="NwNodeHostsText" Text="{l:Tr 'OFF · 全地域'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                 </StackPanel>
@@ -134,7 +134,7 @@
                     Click="SetupService_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="10,0,0,0" Padding="12,5" FontSize="12" VerticalAlignment="Center" />
             <TextBlock x:Name="ServiceUnavailableText" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="12"
                        Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center"
-                       Text="{l:Tr 'バックグラウンド機能に接続できません。初回セットアップを行うと、以降は UAC なしで自動誘導とロビー監視を利用できます。'}" />
+                       Text="{l:Tr 'バックグラウンド機能に接続できません。初回セットアップを済ませると、次からは UAC なしでサーバーの切り替えとロビーの監視を使えます。'}" />
           </DockPanel>
         </Border>
 
@@ -198,7 +198,7 @@
               </Grid.ColumnDefinitions>
 
               <StackPanel Grid.Column="0">
-                <TextBlock x:Name="PresetHeadingText" Text="{l:Tr '%primaryCountry%向けワンクリック切替（hosts 制御・ソロ／パーティー共通で安全）'}" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,8" />
+                <TextBlock x:Name="PresetHeadingText" Text="{l:Tr '%primaryCountry%サーバーにワンクリックで切り替え（hosts を使用・ソロでもパーティーでも安全）'}" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,8" />
                 <WrapPanel>
                   <Button x:Name="PresetPrimaryButton" Content="{l:Tr '%primary%のみ'}" Click="PresetPrimary_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" />
                   <Button x:Name="PresetPrimaryBackupButton" Content="{l:Tr '%primary%＋%backup%（過疎時）'}" Click="PresetPrimaryBackup_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
@@ -291,7 +291,7 @@
               <StackPanel Grid.Column="0">
                 <TextBlock Text="{l:Tr '現在の接続・集計'}" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,4" />
                 <TextBlock x:Name="MatchDetailCurrentText" Text="{l:Tr '現在、試合またはロビーへの接続は検知されていません。'}" FontSize="12.5" />
-                <TextBlock x:Name="MatchSummaryText" Text="{l:Tr '指定リージョン通り率: 履歴なし'}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                <TextBlock x:Name="MatchSummaryText" Text="{l:Tr '指定リージョンに入れた割合: 履歴なし'}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
               </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Content="{l:Tr '不明を再判定'}" Click="RecheckUnknownHistory_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
@@ -349,18 +349,18 @@
                           Content="{l:Tr 'Windows起動時に自動でトレイ常駐する（通常権限・UAC確認なしで起動）'}"
                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,2"
                           Checked="StartupOnLogonCheckBox_Changed" Unchecked="StartupOnLogonCheckBox_Changed" />
-                <TextBlock Text="{l:Tr '※画面は通常権限のまま起動し、hosts 誘導・ETW 監視だけを Windows のバックグラウンド機能で安全に実行します。'}"
+                <TextBlock Text="{l:Tr '※画面は通常権限で動きます。hosts の変更と ETW 監視だけを Windows のバックグラウンド機能が行います。'}"
                            Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="22,0,0,8" />
 
                 <CheckBox x:Name="PromptOnGameLaunchCheckBox"
-                          Content="{l:Tr 'DbDの起動を検知したら接続モード（%primary%のみ／%primary%＋%backup%等）の確認画面を自動で表示する（既定ON）'}"
+                          Content="{l:Tr 'DbD を起動したら、接続モード（%primary%のみ／%primary%＋%backup%など）を選ぶ画面を出す（既定ON）'}"
                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,2"
                           Checked="SettingsOption_Changed" Unchecked="SettingsOption_Changed" />
                 <TextBlock Text="{l:Tr '※すでにブロックが有効な場合は表示されません。起動時にワンクリックで接続先を選べます。'}"
                            Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" Margin="22,0,0,8" />
 
                 <CheckBox x:Name="AutoDisableGameExitCheckBox"
-                          Content="{l:Tr 'DbDの終了を検知したら自動でブロックを解除する（既定ON）'}"
+                          Content="{l:Tr 'DbD を終了したら、自動でブロックを解除する（既定ON）'}"
                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,2"
                           Checked="SettingsOption_Changed" Unchecked="SettingsOption_Changed" />
                 <TextBlock Text="{l:Tr '※DbD起動前にONにしてもすぐには解除されません。起動を確認したあと、終了して5秒経過した時点で自動解除します。'}"
@@ -408,12 +408,12 @@
                   <Button Content="{l:Tr '今すぐ再計測'}" Click="CalibratePingNow_Click" Style="{StaticResource SecondaryButtonStyle}" Padding="8,2" FontSize="11" Margin="10,0,0,0" />
                 </StackPanel>
                 <TextBlock x:Name="PingCalibrationStatusText"
-                           Text="{l:Tr '回線自動計測: 未計測（起動時に自動計測します）'}"
+                           Text="{l:Tr '回線の計測: まだ計測していません（起動時に自動で計測します）'}"
                            Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="44,0,0,8" />
 
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4" VerticalAlignment="Center">
                   <CheckBox x:Name="ShowLobbyOverlayCheckBox"
-                            Content="{l:Tr 'ロビー滞在中に画面隅へ透過オーバーレイで推定Pingを表示する（既定ON）'}"
+                            Content="{l:Tr 'ロビーにいる間、画面の隅に推定 Ping を重ねて表示する（既定ON）'}"
                             Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
                             Checked="SettingsOption_Changed" Unchecked="SettingsOption_Changed" />
                   <TextBlock Text="{l:Tr '位置:'}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="14,0,6,0" />
@@ -424,7 +424,7 @@
                     <ComboBoxItem Tag="BottomLeft" Content="{l:Tr '左下'}" />
                   </ComboBox>
                 </StackPanel>
-                <TextBlock Text="{l:Tr '※クリックスルー＆フォーカス非奪取で動作し、試合開始（ロード後）やロビー離脱で自動的に消えます（DbDはボーダーレスウィンドウ推奨）。'}"
+                <TextBlock Text="{l:Tr '※表示中もゲームの操作の邪魔はしません。試合が始まったとき（ロード後）やロビーを抜けたときに自動で消えます（DbD はボーダーレスウィンドウ推奨）。'}"
                            Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="22,0,0,10" />
 
                 <WrapPanel>
@@ -453,7 +453,7 @@
                 </WrapPanel>
                 <StackPanel x:Name="UpdateSettingsPanel" Orientation="Horizontal" Margin="0,8,0,0">
                   <CheckBox x:Name="CheckForUpdatesCheckBox"
-                            Content="{l:Tr '新しい版がないか GitHub で自動的に確認する（起動時と 24 時間ごと / 既定ON）'}"
+                            Content="{l:Tr 'GitHub で新しいバージョンを自動で確認する（起動時と 24 時間ごと / 既定ON）'}"
                             Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
                             Checked="SettingsOption_Changed" Unchecked="SettingsOption_Changed" />
                   <Button Content="{l:Tr '今すぐ確認'}" Click="CheckForUpdatesNow_Click" Style="{StaticResource SecondaryButtonStyle}" Padding="8,2" FontSize="11" Margin="10,0,0,0" />
@@ -475,7 +475,7 @@
                          Foreground="{DynamicResource TextPrimaryBrush}"
                          BorderBrush="{DynamicResource BorderBrushSubtle}"
                          Padding="10" FontFamily="Consolas, Yu Gothic UI" FontSize="12"
-                         Text="{l:Tr '「今すぐ診断を実行」を押すと、hosts の競合、0.0.0.0 への名前解決の実測、AWS 地域判定キャッシュ、監視状態を一括チェックします。'}" />
+                         Text="{l:Tr '「今すぐ診断を実行」を押すと、hosts の競合、0.0.0.0 への名前解決、AWS の地域判定キャッシュ、監視の状態をまとめて確認します。'}" />
               </StackPanel>
             </Border>
 

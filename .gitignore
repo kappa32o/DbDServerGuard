@@ -26,5 +26,5 @@ Thumbs.db
 .env.*
 !.env.example
 
-# Claude 自動レビュー用の一時フォルダ（誤配置対策）
+# 自動レビュー用の一時フォルダ（誤配置対策）
 .claude-review-tmp/

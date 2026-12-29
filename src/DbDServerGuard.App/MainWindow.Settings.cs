@@ -76,7 +76,7 @@ public partial class MainWindow
     {
         if (!silent)
         {
-            PingCalibrationStatusText.Text = L.T("回線自動計測: %primary%・%backup%サーバーへ計測中...");
+            PingCalibrationStatusText.Text = L.T("回線の計測: %primary%と%backup%の Ping を計測中...");
         }
 
         try
@@ -97,18 +97,18 @@ public partial class MainWindow
                 _isLoadingUi = false;
             }
 
-            PingCalibrationStatusText.Text = L.F("回線自動計測: {0}", result.Decision.Summary);
+            PingCalibrationStatusText.Text = L.F("回線の計測: {0}", result.Decision.Summary);
             if (!silent)
             {
-                SetFooter(L.F("回線キャリブレーション完了（{0}）", result.Decision.Summary));
+                SetFooter(L.F("回線の計測が終わりました（{0}）", result.Decision.Summary));
             }
         }
         catch (Exception ex)
         {
             if (!silent)
             {
-                PingCalibrationStatusText.Text = L.F("回線自動計測に失敗: {0}", ex.Message);
-                SetFooter(L.F("回線キャリブレーション失敗: {0}", ex.Message));
+                PingCalibrationStatusText.Text = L.F("回線の計測に失敗しました: {0}", ex.Message);
+                SetFooter(L.F("回線を計測できませんでした: {0}", ex.Message));
             }
         }
     }
@@ -127,7 +127,7 @@ public partial class MainWindow
         else
         {
             PingCalibrationStatusText.Text = _settings.AutoPingThreshold
-                ? L.T("回線自動計測: 起動時に%primary%・%backup%を実測して閾値を自動調整します")
+                ? L.T("回線の計測: 起動時に%primary%と%backup%の Ping を測り、閾値を自動で調整します")
                 : L.F("手動設定中（現在: {0}ms 以上）", _settings.HighPingThresholdMs);
         }
     }

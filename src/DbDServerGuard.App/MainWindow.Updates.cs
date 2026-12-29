@@ -58,7 +58,7 @@ public partial class MainWindow
         _lastUpdateCheckUtc = DateTime.UtcNow;
         if (manual)
         {
-            SetFooter(L.T("新しい版がないか確認しています..."));
+            SetFooter(L.T("アップデートを確認しています..."));
         }
         try
         {
@@ -70,7 +70,7 @@ public partial class MainWindow
             else if (manual)
             {
                 SetFooter(result.Status == UpdateCheckStatus.UpToDate
-                    ? L.T("最新の版を使っています。")
+                    ? L.T("最新バージョンです。")
                     : L.T("公開されている更新はまだありません。"));
             }
         }
@@ -92,11 +92,11 @@ public partial class MainWindow
     {
         var isNew = _availableUpdate?.Manifest.Version != update.Manifest.Version;
         _availableUpdate = update;
-        UpdateBannerText.Text = L.F("新しい版 v{0} があります（今の版: v{1}）。", update.Manifest.Version, UpdateClient.CurrentVersion);
+        UpdateBannerText.Text = L.F("v{0} が公開されています（使用中: v{1}）。", update.Manifest.Version, UpdateClient.CurrentVersion);
         UpdateBanner.Visibility = Visibility.Visible;
         if (isNew && !IsVisible)
         {
-            ShowTrayBalloon(L.T("新しい版があります"), L.T("ウィンドウを開くと更新できます。"), WinForms.ToolTipIcon.Info);
+            ShowTrayBalloon(L.T("新しいバージョンがあります"), L.T("ウィンドウを開くと更新できます。"), WinForms.ToolTipIcon.Info);
         }
     }
 
@@ -158,7 +158,7 @@ public partial class MainWindow
             if (!_isExplicitExit)
             {
                 ShowUpdateBanner(update);
-                SetFooter(L.T("更新がキャンセルされました。今の版のまま使えます。"));
+                SetFooter(L.T("更新をキャンセルしました。今のバージョンをそのまま使えます。"));
             }
         }
         catch (Exception ex)
@@ -215,7 +215,7 @@ public partial class MainWindow
             !File.Exists(ServiceIpcClient.InstalledServiceExecutable))
         {
             var open = System.Windows.MessageBox.Show(
-                L.T("アプリから更新するには、今の版のバックグラウンド機能が動いている必要があります。\n先に「設定・診断」タブの「バックグラウンド機能をセットアップ／更新」を行うか、GitHub から新しい版をダウンロードしてください。\n\nダウンロードページを開きますか？"),
+                L.T("アプリから更新するには、今のバージョンのバックグラウンド機能が動いている必要があります。\n先に「設定・診断」タブの「バックグラウンド機能をセットアップ／更新」を行うか、GitHub から新しいバージョンをダウンロードしてください。\n\nダウンロードページを開きますか？"),
                 "DbDServerGuard", MessageBoxButton.YesNo, MessageBoxImage.Information);
             if (open == MessageBoxResult.Yes)
             {
@@ -225,7 +225,7 @@ public partial class MainWindow
         }
 
         return !IsRegionsJsonEdited() || System.Windows.MessageBox.Show(
-            L.T("編集した regions.json は、更新すると標準の内容に戻ります。残したい場合は、先に控えを取ってください。\n\n更新を続けますか？"),
+            L.T("編集した regions.json は、更新すると初期状態に戻ります。残したい場合は、先にバックアップを取ってください。\n\n更新を続けますか？"),
             "DbDServerGuard", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
     }
 

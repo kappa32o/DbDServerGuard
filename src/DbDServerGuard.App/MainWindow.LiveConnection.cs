@@ -88,7 +88,7 @@ public partial class MainWindow
             LiveWarningBanner.Background = (System.Windows.Media.Brush)FindResource("DangerBgBrush");
             LiveWarningBanner.BorderBrush = (System.Windows.Media.Brush)FindResource("DangerBrush");
             LiveWarningBannerText.Foreground = (System.Windows.Media.Brush)FindResource("DangerBrush");
-            LiveWarningBannerText.Text = L.F("⚠ 指定外の海外サーバー「{0}」{1} に接続中です！ロビー段階ならペナルティなしで抜けられます。", regionDisplay, pingPart);
+            LiveWarningBannerText.Text = L.F("⚠ 指定外の海外サーバー「{0}」{1} に接続中です。ロビーにいる間なら、ペナルティなしで抜けられます。", regionDisplay, pingPart);
 
             if (_settings.WarnOnForeignLobby && _lastWarnedConnectionKey != connKey)
             {
@@ -104,8 +104,8 @@ public partial class MainWindow
             LiveWarningBanner.BorderBrush = (System.Windows.Media.Brush)FindResource("DangerBrush");
             LiveWarningBannerText.Foreground = (System.Windows.Media.Brush)FindResource("DangerBrush");
             LiveWarningBannerText.Text = L.Regions.CanIdentifyBackupByPing
-                ? L.F("⚠ 高Pingロビーを検知（推定 {0}ms / 閾値 {1}ms 以上）！判定は「{2}」ですが%backupCountry%・海外サーバーの可能性があります。", pingVal, highPingThreshold, regionDisplay)
-                : L.F("⚠ 高Pingロビーを検知（推定 {0}ms / 閾値 {1}ms 以上）！判定は「{2}」です。", pingVal, highPingThreshold, regionDisplay);
+                ? L.F("⚠ Ping の高いロビーです（推定 {0}ms / 閾値 {1}ms 以上）。判定は「{2}」ですが、%backupCountry%などの海外サーバーの可能性があります。", pingVal, highPingThreshold, regionDisplay)
+                : L.F("⚠ Ping の高いロビーです（推定 {0}ms / 閾値 {1}ms 以上）。判定は「{2}」です。", pingVal, highPingThreshold, regionDisplay);
 
             if (_lastHighPingWarnedKey != connKey)
             {
@@ -229,10 +229,10 @@ public partial class MainWindow
             try { SystemSounds.Exclamation.Play(); } catch { }
         }
 
-        var title = isUnknown ? L.T("リージョン不明のサーバーを検知") : L.T("海外サーバーのロビーを検知！");
+        var title = isUnknown ? L.T("リージョン不明のサーバーを検知") : L.T("海外サーバーのロビーです");
         var body = isUnknown
             ? L.F("{0} に接続しました。念のためPingを確認してください。", regionDisplay)
-            : L.F("指定外の「{0}」に接続しました。試合開始前ならロビー抜けで安全に回避できます。", regionDisplay);
+            : L.F("指定外の「{0}」に接続しました。試合が始まる前なら、ロビーを抜ければ避けられます。", regionDisplay);
         ShowTrayBalloon(title, body, WinForms.ToolTipIcon.Warning);
     }
 
@@ -244,7 +244,7 @@ public partial class MainWindow
         }
 
         ShowTrayBalloon(
-            L.F("高Pingロビーを検知（推定 {0} ms）", pingMs),
+            L.F("Ping の高いロビーです（推定 {0} ms）", pingMs),
             L.Regions.CanIdentifyBackupByPing
                 ? L.F("閾値（{0}ms）以上です（判定: {1}）。%backupCountry%・海外サーバーの可能性があるため、必要なら試合開始前に抜けてください。", thresholdMs, regionDisplay)
                 : L.F("閾値（{0}ms）以上です（判定: {1}）。必要なら試合開始前に抜けてください。", thresholdMs, regionDisplay),

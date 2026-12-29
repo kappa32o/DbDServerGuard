@@ -51,11 +51,11 @@ public partial class MainWindow
         if (total > 0)
         {
             var pct = Math.Round((double)allowedCount * 100.0 / total, 1);
-            MatchSummaryText.Text = L.F("指定リージョン通り率: {0} / {1} 試合（{2:0.0}%）", allowedCount, total, pct);
+            MatchSummaryText.Text = L.F("指定リージョンに入れた割合: {0} / {1} 試合（{2:0.0}%）", allowedCount, total, pct);
         }
         else
         {
-            MatchSummaryText.Text = L.T("指定リージョン通り率: 履歴なし（4分以上の試合が自動記録されます）");
+            MatchSummaryText.Text = L.T("指定リージョンに入れた割合: 履歴なし（4分以上の試合を自動で記録します）");
         }
     }
 

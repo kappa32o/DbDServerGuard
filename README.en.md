@@ -2,9 +2,9 @@
 
 # DbDServerGuard
 
-A Windows tool that helps Dead by Daylight match you on the server regions you choose, and shows which region you are actually connected to.
+A Windows tool that makes Dead by Daylight more likely to match you on the server regions you choose. It also shows which region you are actually connected to.
 
-It is an unofficial tool. It is not made, endorsed, or supported by Behaviour Interactive. We have not found an official statement that allows or forbids choosing regions through the `hosts` file, so read the [game's EULA](https://deadbydaylight.com/eula) and decide for yourself whether to use it.
+This is an unofficial tool, not made, endorsed, or supported by Behaviour Interactive. We have not found an official statement that allows or forbids choosing regions through the `hosts` file, so read the [game's EULA](https://deadbydaylight.com/eula) and decide for yourself whether to use it.
 
 ## How it works
 
@@ -43,8 +43,8 @@ The packaged version includes the .NET runtime.
 
 ## Setup
 
-1. Run `DbDServerGuard.exe` from the distribution folder.
-2. Choose to set up the background service and approve the Windows prompt.
+1. Run `DbDServerGuard.exe` from the distribution folder. Windows may show a warning because the app is not code-signed.
+2. Select "Set up and start", then choose "Yes" on the Windows prompt (UAC).
 
 The service runs as `LocalSystem` because editing `hosts` and monitoring connections need elevated rights. The app window itself runs with normal user rights.
 
@@ -60,7 +60,7 @@ The service runs as `LocalSystem` because editing `hosts` and monitoring connect
 | `github.com` | Update checks (at startup and every 24 hours; can be turned off) and update downloads |
 | `1.1.1.1`, `8.8.8.8` (UDP 53) and AWS GameLift (UDP 7770) | Ping measurement |
 
-"Send feedback" in the app opens a page in your browser. The app passes only its version number.
+"Send feedback" in the app opens a page in your browser. The app only passes its version number.
 
 ## Feedback
 
