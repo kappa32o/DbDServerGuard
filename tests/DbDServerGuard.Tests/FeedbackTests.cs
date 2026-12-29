@@ -22,8 +22,8 @@ internal static class FeedbackTests
     private static void OnlyVersionIsPassed()
     {
         Check(GitHubPage.AbsoluteUri == "https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml&version=1.1.0", GitHubPage.AbsoluteUri);
-        // 組み込んだフォームのアドレスが不正なら、ここで例外になる
-        FeedbackLinks.Form(new Version(1, 1, 0, 0));
+        var form = FeedbackLinks.Form(new Version(1, 1, 0, 0));
+        Check(form is { Host: "docs.google.com" } && form.Query == "?usp=pp_url&entry.600945466=1.1.0", $"フォームのアドレスが違う: {form}");
         Check(FeedbackLinks.Build("https://example.com/f?v={version}", new Version(2, 3, 4, 5))!.AbsoluteUri == "https://example.com/f?v=2.3.4", "版番号が入らない");
     }
 
