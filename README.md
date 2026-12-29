@@ -67,6 +67,12 @@ DbD はマッチングの前に、各地域のサーバーまでの Ping を測�
 | `github.com` | 新しい版の確認（起動時と 24 時間ごと。設定で OFF にできます）と、更新のダウンロード |
 | `1.1.1.1`、`8.8.8.8`（UDP 53）、AWS GameLift（UDP 7770） | Ping の計測 |
 
+アプリの「要望を送る」は、受付ページをブラウザーで開きます。アプリが渡すのはアプリの版番号だけです。
+
+## 要望・不具合の連絡
+
+アプリ左下の「要望を送る」から送れます。GitHub のアカウントがあれば、[Issues](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml) にも書けます。Issues の内容は誰でも見られるので、IP アドレスや個人情報は書かないでください。
+
 ## データの保存先
 
 - `%LOCALAPPDATA%\DbDServerGuard`: 設定、マッチ履歴、地域判定の控え

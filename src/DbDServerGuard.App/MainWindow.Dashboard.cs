@@ -77,4 +77,7 @@ public partial class MainWindow
         var dlg = new HowItWorksWindow { Owner = this };
         dlg.ShowDialog();
     }
+
+    private void ShowFeedback_Click(object sender, RoutedEventArgs e) =>
+        new FeedbackWindow { Owner = this }.ShowDialog();
 }
