@@ -115,11 +115,11 @@ internal static class PrivilegeSeparationTests
             Check(apply.Ok && apply.Status is { HasHostsBlock: true }, $"Apply 失敗: {apply.Error}");
             Check(File.ReadAllText(hostsPath).Contains("0.0.0.0  gamelift.ap-northeast-2.amazonaws.com"), "hosts に反映されていない");
 
-            var traffic = client.DrainTrafficSamplesAsync().GetAwaiter().GetResult();
-            Check(traffic.Ok && traffic.TrafficBatch is { Samples.Count: 1 } &&
-                  traffic.TrafficBatch.Samples[0].ServerIp == "18.130.1.2" &&
-                  traffic.TrafficBatch.Samples[0].EstimatedPingMs == 12,
-                "DrainTrafficSamples の往復に失敗");
+            var traffic = client.ReadTrafficTotalsAsync().GetAwaiter().GetResult();
+            Check(traffic.Ok && traffic.TrafficBatch is { Totals.Count: 1 } &&
+                  traffic.TrafficBatch.Totals[0].ServerIp == "18.130.1.2" &&
+                  traffic.TrafficBatch.Totals[0].EstimatedPingMs == 12,
+                "ReadTrafficTotals の往復に失敗");
 
             var disable = client.DisableAllAsync().GetAwaiter().GetResult();
             Check(disable.Ok && disable.Status is { HasHostsBlock: false }, "DisableAll 失敗");
@@ -303,9 +303,9 @@ internal static class PrivilegeSeparationTests
         var handler = new IpcCommandHandler(
             engine,
             diag,
-            drainTraffic: () => new List<ServerTrafficSample>
+            readTraffic: () => new List<TrafficTotal>
             {
-                new(IPAddress.Parse("18.130.1.2"), 7779, 5, 5, EstimatedPingMs: 14),
+                new(IPAddress.Parse("18.130.1.2"), 7779, 1, 5, 5, EstimatedPingMs: 14),
             },
             getSnifferState: () => (true, "ETW", null),
             regionsJsonPath: Path.Combine(AppContext.BaseDirectory, "regions.json"));
@@ -326,8 +326,8 @@ internal static class PrivilegeSeparationTests
             Thread.Sleep(200);
 
             // 2. その最中に、同じ PID から監視取得・状態取得・適用・「すべて解除」を送信しても成功すること
-            var drainResp = client.DrainTrafficSamplesAsync().GetAwaiter().GetResult();
-            Check(drainResp.Ok && drainResp.TrafficBatch is { Samples.Count: 1 },
+            var drainResp = client.ReadTrafficTotalsAsync().GetAwaiter().GetResult();
+            Check(drainResp.Ok && drainResp.TrafficBatch is { Totals.Count: 1 },
                 $"処理中の監視取得が失敗した: {drainResp.Error}");
 
             var statusResp = client.GetStatusAsync().GetAwaiter().GetResult();
@@ -371,7 +371,7 @@ internal static class PrivilegeSeparationTests
         var handler = new IpcCommandHandler(
             engine,
             diag,
-            drainTraffic: () => new List<ServerTrafficSample>(),
+            readTraffic: () => new List<TrafficTotal>(),
             getSnifferState: () => (true, "ETW", null),
             regionsJsonPath: Path.Combine(AppContext.BaseDirectory, "regions.json"));
 
@@ -671,9 +671,9 @@ internal static class PrivilegeSeparationTests
         var handler = new IpcCommandHandler(
             engine,
             diag,
-            drainTraffic: () => new List<ServerTrafficSample>
+            readTraffic: () => new List<TrafficTotal>
             {
-                new(IPAddress.Parse("18.130.1.2"), 7779, 10, 10, EstimatedPingMs: 12),
+                new(IPAddress.Parse("18.130.1.2"), 7779, 1, 10, 10, EstimatedPingMs: 12),
             },
             getSnifferState: () => (true, "ETW", null),
             regionsJsonPath: regionsPath);

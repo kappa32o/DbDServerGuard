@@ -337,6 +337,8 @@ DbDServerGuard.Tests.SecurityTests.RunAll(Test);
 DbDServerGuard.Tests.PrivilegeSeparationTests.RunAll(Test, catalog);
 DbDServerGuard.Tests.LocalizationTests.RunAll(Test);
 DbDServerGuard.Tests.UpdateTests.RunAll(Test);
+DbDServerGuard.Tests.SecurityFixTests.RunAll(Test);
+DbDServerGuard.Tests.TrustedPathTests.RunAll(Test);
 
 Test("HandshakeRttEstimator: ハンドシェイク往復から中央値RTTを算出し重複受信を除外", () =>
 {

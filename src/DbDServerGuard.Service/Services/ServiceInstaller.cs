@@ -486,29 +486,56 @@ public static class ServiceInstaller
         _ = RunSystemExe("sc.exe", $"failureflag \"{IpcConstants.ServiceName}\" 1");
     }
 
-    private static bool StopServiceIfRunning()
+    private static bool StopServiceIfRunning() => StopServiceIfRunning(
+        arguments =>
+        {
+            var (code, stdout, stderr) = RunSystemExe("sc.exe", arguments);
+            return (code, string.IsNullOrWhiteSpace(stdout) ? stderr : stdout);
+        },
+        () => Thread.Sleep(500));
+
+    /// <summary>
+    /// サービスを止め、動いていたかを返す。止まったと確認できなければ、呼び出し元の処理を中断させる。
+    /// 動いたまま配置や削除を続けると、解除した hosts が書き直されるおそれがあるため。
+    /// </summary>
+    internal static bool StopServiceIfRunning(Func<string, (int ExitCode, string Output)> runSc, Action waitForNextPoll)
     {
-        var (queryCode, queryOut, _) = RunSystemExe("sc.exe", $"query \"{IpcConstants.ServiceName}\"");
-        if (queryCode != 0)
+        const int serviceDoesNotExist = 1060;
+        const int maxPolls = 30;
+        var query = $"query \"{IpcConstants.ServiceName}\"";
+
+        var (queryCode, queryOutput) = runSc(query);
+        if (queryCode == serviceDoesNotExist)
         {
             return false;
         }
-        if (queryOut.Contains("STOPPED", StringComparison.OrdinalIgnoreCase))
+        if (queryCode != 0)
+        {
+            throw new ServiceAdminException(
+                ServiceExitCodes.ServiceControlFailed,
+                $"サービスの状態を確認できないため中断しました（code={queryCode}）: {queryOutput.Trim()}");
+        }
+        if (queryOutput.Contains("STOPPED", StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
 
-        _ = RunSystemExe("sc.exe", $"stop \"{IpcConstants.ServiceName}\"");
-        for (var i = 0; i < 30; i++)
+        // 停止処理中などで失敗しても、このあと止まることがあるため、結果は状態の確認で判断する
+        var (stopCode, stopOutput) = runSc($"stop \"{IpcConstants.ServiceName}\"");
+        for (var i = 0; i < maxPolls; i++)
         {
-            Thread.Sleep(500);
-            var (code, output, _) = RunSystemExe("sc.exe", $"query \"{IpcConstants.ServiceName}\"");
-            if (code != 0 || output.Contains("STOPPED", StringComparison.OrdinalIgnoreCase))
+            waitForNextPoll();
+            var (code, output) = runSc(query);
+            if (code == serviceDoesNotExist ||
+                (code == 0 && output.Contains("STOPPED", StringComparison.OrdinalIgnoreCase)))
             {
                 return true;
             }
         }
-        return true;
+
+        throw new ServiceAdminException(
+            ServiceExitCodes.ServiceControlFailed,
+            $"サービスが時間内に停止しなかったため中断しました（code={stopCode}）: {stopOutput.Trim()}");
     }
 
     private static void StartServiceAndWait()

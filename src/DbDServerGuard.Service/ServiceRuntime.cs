@@ -32,7 +32,7 @@ public sealed class ServiceRuntime : IDisposable
         var handler = new IpcCommandHandler(
             _engine,
             diagnostics,
-            drainTraffic: () => _sniffer.DrainSamples(),
+            readTraffic: () => _sniffer.ReadTotals(),
             getSnifferState: () => (_sniffer.IsRunning, _sniffer.BackendName, _sniffer.LastError),
             regionsJsonPath: regionsPath);
 
@@ -125,16 +125,12 @@ public sealed class ServiceRuntime : IDisposable
         }
     }
 
-    private static string ResolveRegionsJsonPath()
-    {
-        var besideExe = Path.Combine(AppContext.BaseDirectory, ServiceInstaller.RegionsFileName);
-        if (File.Exists(besideExe))
-        {
-            return besideExe;
-        }
-        var dataCandidate = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "data", ServiceInstaller.RegionsFileName));
-        return File.Exists(dataCandidate) ? dataCandidate : besideExe;
-    }
+    /// <summary>
+    /// 定義ファイルは実行ファイルの隣だけを見る。
+    /// 親フォルダへさかのぼって探すと、Program Files からは一般ユーザーが作れる C:\ 直下に届いてしまうため。
+    /// </summary>
+    internal static string ResolveRegionsJsonPath() =>
+        Path.Combine(AppContext.BaseDirectory, ServiceInstaller.RegionsFileName);
 
     public void Dispose()
     {

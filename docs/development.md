@@ -6,6 +6,7 @@
 
 - Windows 10 / 11（x64）
 - .NET 10 SDK（バージョンは `global.json` で指定。外部 NuGet パッケージへの依存なし）
+  - 標準以外の場所に置いた SDK を使うときは、先に PATH へ足す。例: `$env:PATH = "$HOME\dotnet-sdk-10;$env:PATH"`
 
 ## ビルド・起動方法
 
