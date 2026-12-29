@@ -59,6 +59,12 @@ The service runs as `LocalSystem` because editing `hosts` and monitoring connect
 | `api.deadbyqueue.com` | Region status and queue times |
 | `1.1.1.1`, `8.8.8.8` (UDP 53) and AWS GameLift (UDP 7770) | Ping measurement |
 
+"Send feedback" in the app opens a page in your browser. The app passes only its version number.
+
+## Feedback
+
+Select "Send feedback" at the bottom left of the app. If you have a GitHub account, you can also [open an issue](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml). Issues are public, so leave out IP addresses and personal information.
+
 ## Building from source
 
 You need Windows and the .NET 10 SDK.
