@@ -1,4 +1,4 @@
-﻿# 身内配布用の単一実行ファイル（.NET 10 ランタイム同梱・自己完結版）を出力するスクリプト
+﻿# 配布用の単一実行ファイル（.NET 10 ランタイム同梱・自己完結版）を出力するスクリプト
 # 通常権限 UI（DbDServerGuard.exe）と LocalSystem サービス（DbDServerGuard.Service.exe）の両方を出力する
 param(
     [switch]$FrameworkDependent
