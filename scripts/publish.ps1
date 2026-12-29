@@ -14,22 +14,25 @@ if (Test-Path $outDir) {
     Remove-Item -Recurse -Force $outDir
 }
 
+# ビルドした人のフォルダ名（ユーザー名を含む）を、配布する EXE に残さない
+$pathMap = "-p:PathMap=$projectRoot=/_"
+
 Push-Location $projectRoot
 try {
     if ($FrameworkDependent) {
         Write-Host "軽量版（.NET 10 ランタイム必須）をビルドします..." -ForegroundColor Cyan
-        dotnet publish $appProj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o $outDir
+        dotnet publish $appProj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true $pathMap -o $outDir
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        dotnet publish $svcProj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o $outDir
+        dotnet publish $svcProj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true $pathMap -o $outDir
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
     else {
         Write-Host "配布用・自己完結版（.NET 10 同梱）をビルドします..." -ForegroundColor Cyan
         # IncludeNativeLibrariesForSelfExtract は使わない。
         # ユーザーが書き換えられる %TEMP% に DLL を展開してしまうため。
-        dotnet publish $appProj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o $outDir
+        dotnet publish $appProj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true $pathMap -o $outDir
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        dotnet publish $svcProj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o $outDir
+        dotnet publish $svcProj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true $pathMap -o $outDir
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
 }

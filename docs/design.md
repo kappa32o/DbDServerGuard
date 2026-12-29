@@ -394,6 +394,7 @@ exe と同じフォルダに置く。ない場合は、開発用に `data\region
 | `freeipapi.com`、`ipwho.is`、`get.geojs.io` | HTTPS / 32 KB | リージョンの推定 | 接続先サーバーのパブリック IPv4 | 他の方法で特定できないとき |
 | `1.1.1.1`、`8.8.8.8`（UDP 53） | DNS（乱数 TxID） | 東京・ソウル計測用 IP 解決 | `gamelift-ping.ap-northeast-{1,2}.api.aws` | 起動時・手動キャリブレーション時 |
 | 東京・ソウル GameLift Ping Beacon（UDP 7770） | UDP | 回線基準 Ping の実測 | 固定の短い計測ペイロード | 起動時・手動キャリブレーション時 |
+| `github.com` | HTTPS / 16 KB（zip は 400 MB） | 新しい版の確認とダウンロード | なし | 起動時、24 時間ごと、手動。zip は利用者が押したときだけ |
 | 設定済みの DNS サーバー | OS DNS | 逆引き、セルフチェック | IP アドレスまたはホスト名 | 特定できないとき、診断時 |
 
 ## 7. セキュリティ設計と既知の制約

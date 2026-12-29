@@ -103,13 +103,14 @@ public static class ServiceInstaller
 
         // 旧ルールの掃除と既存サービスの停止（途中で失敗したら再起動して復帰を試みる）
         var (wasRunning, warning) = StopServiceAndCleanLegacyRules(StopServiceIfRunning, StartServiceAndWait);
+        AppFileSwap? swap = null;
         try
         {
             if (!string.Equals(source, target, StringComparison.OrdinalIgnoreCase))
             {
                 try
                 {
-                    CopyAppFiles(source, target);
+                    swap = ReplaceAppFiles(source, target);
                 }
                 catch (FileNotFoundException ex)
                 {
@@ -145,15 +146,43 @@ public static class ServiceInstaller
             // Windows サービスの登録（または設定更新）と起動
             RegisterOrUpdateWindowsService();
             StartServiceAndWait();
+            swap?.Commit();
             return warning;
         }
         catch
         {
+            RestorePreviousVersion(swap);
             if (wasRunning)
             {
                 TryRestartService(StartServiceAndWait);
             }
             throw;
+        }
+    }
+
+    /// <summary>入れ替えたあとで失敗したとき、前の版のファイルへ戻す。元の失敗理由を上書きしないよう、戻せない場合は記録だけ残す。</summary>
+    private static void RestorePreviousVersion(AppFileSwap? swap)
+    {
+        if (swap is not { ReplacedExisting: true })
+        {
+            return;
+        }
+        try
+        {
+            StopServiceIfRunning();
+        }
+        catch (Exception ex)
+        {
+            // 動いたままでもファイルの名前は変えられるため、止められなくても戻す
+            Console.Error.WriteLine($"前の版へ戻す前に、サービスの停止を確認できませんでした: {ex.Message}");
+        }
+        try
+        {
+            swap.Rollback();
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"前の版へ戻せませんでした: {ex.Message}");
         }
     }
 
@@ -366,7 +395,11 @@ public static class ServiceInstaller
     /// <summary>
     /// 配布元から公式ファイル名のホワイトリストに一致するファイルだけをコピーする。
     /// </summary>
-    public static void CopyAppFiles(string sourceDirectory, string targetDirectory)
+    public static void CopyAppFiles(string sourceDirectory, string targetDirectory) =>
+        ReplaceAppFiles(sourceDirectory, targetDirectory).Commit();
+
+    /// <summary>コピーしたうえで、前の版へ戻せる状態を返す。途中で失敗した場合は、戻してから例外にする。</summary>
+    internal static AppFileSwap ReplaceAppFiles(string sourceDirectory, string targetDirectory)
     {
         var source = Path.TrimEndingDirectorySeparator(Path.GetFullPath(sourceDirectory));
         var target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(targetDirectory));
@@ -395,11 +428,22 @@ public static class ServiceInstaller
         Directory.CreateDirectory(target);
         SafeFileIo.EnsureNoReparsePoint(target, checkParent: false);
 
-        foreach (var path in files)
+        AppFileSwap.DeleteLeftovers(target);
+        var swap = new AppFileSwap();
+        try
         {
-            var dest = Path.Combine(target, Path.GetFileName(path));
-            SafeFileIo.EnsureNoReparsePoint(dest, checkParent: false);
-            File.Copy(path, dest, overwrite: true);
+            foreach (var path in files)
+            {
+                var dest = Path.Combine(target, Path.GetFileName(path));
+                SafeFileIo.EnsureNoReparsePoint(dest, checkParent: false);
+                swap.Replace(path, dest);
+            }
+            return swap;
+        }
+        catch
+        {
+            swap.Rollback();
+            throw;
         }
     }
 

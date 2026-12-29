@@ -50,4 +50,5 @@ Get-ChildItem -File | Where-Object { $_.Extension -ne ".pdb" } | Sort-Object Nam
 - [ADR-004: 権限分離（通常権限 UI ＋ LocalSystem サービス）](ADR-004-privilege-separation.md)
 - [ADR-005: FW 厳格モードの廃止と hosts＋ロビー監視への一本化](ADR-005-hosts-and-overlay-focus.md)
 - [ADR-006: 多言語対応と優先地域の切り替え](ADR-006-localization.md)
+- [ADR-007: アプリからの更新（鍵の作成とリリースの手順）](ADR-007-auto-update.md)
 - [脆弱性診断レポート（2026-12-28）](security-review-2026-12-28.md)

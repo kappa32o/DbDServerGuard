@@ -93,7 +93,7 @@ public sealed class RegionCatalog
     public static string? GetBuiltInSourceName(string? regionCode) =>
         BuiltIn.Value.Regions.FirstOrDefault(r => string.Equals(r.Code, regionCode, StringComparison.OrdinalIgnoreCase))?.NameJa;
 
-    private static RegionCatalog LoadBuiltIn()
+    public static RegionCatalog LoadBuiltIn()
     {
         using var stream = typeof(RegionCatalog).Assembly.GetManifestResourceStream(BuiltInResourceName)
             ?? throw new InvalidOperationException(L.T("内蔵のリージョン定義が見つかりません。"));

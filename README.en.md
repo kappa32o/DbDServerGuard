@@ -57,6 +57,7 @@ The service runs as `LocalSystem` because editing `hosts` and monitoring connect
 | `ip-ranges.amazonaws.com` | AWS IP ranges, used to identify regions |
 | `freeipapi.com`, `ipwho.is`, `get.geojs.io` | Location lookup for server IP addresses |
 | `api.deadbyqueue.com` | Region status and queue times |
+| `github.com` | Update checks (at startup and every 24 hours; can be turned off) and update downloads |
 | `1.1.1.1`, `8.8.8.8` (UDP 53) and AWS GameLift (UDP 7770) | Ping measurement |
 
 ## Building from source

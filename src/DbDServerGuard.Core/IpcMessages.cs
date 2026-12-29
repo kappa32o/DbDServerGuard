@@ -17,7 +17,7 @@ public static class IpcConstants
     public const string PipeName = "DbDServerGuard_Service_v1";
     public const string ServiceName = "DbDServerGuardService";
     public const string ServiceDisplayName = "DbDServerGuard Protection Service";
-    public const string ServiceVersion = "1.1.0-svc5";
+    public const string ServiceVersion = "1.1.0-svc6";
     public const int MaxMessageBytes = 64 * 1024;
     public const int DefaultTimeoutMs = 5_000;
     public const int ApplyTimeoutMs = 25_000;
@@ -100,7 +100,7 @@ public static class IpcConstants
 }
 
 /// <summary>
-/// 都度 UAC で実行されるサービス管理操作（--install / --uninstall / --reset-hosts / --save-regions）の終了コード。
+/// 都度 UAC で実行されるサービス管理操作（--install / --install-update / --uninstall / --reset-hosts / --save-regions）の終了コード。
 /// UI が終了コードから具体的な失敗理由を表示できるようにする。
 /// </summary>
 public static class ServiceExitCodes
@@ -115,6 +115,7 @@ public static class ServiceExitCodes
     public const int HostsResetFailed = 14;
     public const int MissingRequiredFiles = 15;
     public const int DowngradeBlocked = 16;
+    public const int UpdateVerificationFailed = 17;
 
     /// <summary>処理は成功したが、旧 FW ルールの有無を確認できなかった（失敗として扱わない）。</summary>
     public const int SucceededWithFirewallWarning = 20;
@@ -130,6 +131,7 @@ public static class ServiceExitCodes
         HostsResetFailed => L.T("hosts ファイルの初期化に失敗しました（終了コード: 14）。"),
         MissingRequiredFiles => L.T("配置に必要なファイル（DbDServerGuard.exe / DbDServerGuard.Service.exe / regions.json）が不足しています（終了コード: 15）。"),
         DowngradeBlocked => L.T("インストール済みのバックグラウンド機能のほうが新しいため、上書きせずに中止しました（終了コード: 16）。新しい配布版を使ってください。"),
+        UpdateVerificationFailed => L.T("更新ファイルが本物か確認できなかったため、何も変更せずに中止しました（終了コード: 17）。"),
         SucceededWithFirewallWarning =>
             L.T("処理は完了しましたが、Windows ファイアウォールの状態を確認できませんでした（終了コード: 20）。\nv1.0.0 の厳格モードを使っていた場合は、旧ルールが残っている可能性があります。ファイアウォールを有効に戻したあと、「DbDServerGuard RegionLock」グループの規則が残っていれば削除してください。"),
         _ => L.F("管理操作が失敗しました（終了コード: {0}）。", exitCode),

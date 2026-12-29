@@ -39,6 +39,7 @@ Dead by Daylight의 매칭 서버를 한국 서버(서울: `ap-northeast-2`) 중
 - `https://ip-ranges.amazonaws.com`: AWS 공식 IP 목록
 - `https://freeipapi.com` / `https://ipwho.is` / `https://get.geojs.io`: 접속 서버 IP의 지역 확인
 - `https://api.deadbyqueue.com`: 리전 가동 상태와 대기 시간
+- `https://github.com`: 새 버전 확인(시작할 때와 24시간마다, 설정에서 끌 수 있음)과 업데이트 다운로드
 - UDP 53(`1.1.1.1` / `8.8.8.8`), UDP 7770: 시작할 때의 회선 측정
 
 ## 시작하기

@@ -76,6 +76,9 @@ public sealed class AppSettings
     /// <summary>ダークテーマを使うか（既定: ON）。</summary>
     public bool DarkTheme { get; set; } = true;
 
+    /// <summary>起動時と 24 時間ごとに、新しい版がないか GitHub で確認する（既定: ON）。</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
     private const int MaxSettingsBytes = 256 * 1024;
     private const int CurrentPingThresholdVersion = 1;
 

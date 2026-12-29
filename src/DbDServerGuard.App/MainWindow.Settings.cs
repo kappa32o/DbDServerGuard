@@ -17,6 +17,7 @@ public partial class MainWindow
         _settings.WarnOnUnknownRegion = WarnUnknownRegionCheckBox.IsChecked == true;
         _settings.WarnOnHighPing = WarnHighPingCheckBox.IsChecked == true;
         _settings.ShowLobbyOverlay = ShowLobbyOverlayCheckBox.IsChecked == true;
+        _settings.CheckForUpdates = CheckForUpdatesCheckBox.IsChecked == true;
         if (!_settings.ShowLobbyOverlay)
         {
             _lobbyOverlay.HideIfNotPreview();
