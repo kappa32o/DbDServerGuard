@@ -72,13 +72,21 @@ DbD はマッチングの前に、各地域のサーバーまでの Ping を測�
 
 アプリ左下の「要望を送る」から送れます。GitHub のアカウントがあれば、[Issues](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml) にも書けます。Issues の内容は誰でも見られるので、IP アドレスや個人情報は書かないでください。
 
-届いた要望は、名前や連絡先を除いて要約し、[要望の一覧](https://github.com/kappa32o/DbDServerGuard/issues?q=is%3Aissue)で公開します。「受付」「検討中」「対応中」「対応済み」「見送り」のラベルで、今の状態が分かります。
+届いた要望は、名前や連絡先を除いて要約し、[要望の一覧](https://github.com/kappa32o/DbDServerGuard/issues?q=is%3Aissue%20sort%3Areactions-%2B1-desc)で公開します。「受付」「検討中」「対応中」「対応済み」「見送り」のラベルで、今の状態が分かります。
+
+ほしい要望には、最初の書き込みに 👍 を付けてください（GitHub のアカウントが必要）。一覧は 👍 の多い順に並びます。対応した要望は[変更履歴](CHANGELOG.md)に載せます。
 
 ## データの保存先
 
 - `%LOCALAPPDATA%\DbDServerGuard`: 設定、マッチ履歴、地域判定の控え
 - `%ProgramData%\DbDServerGuard`: 書き換える前の `hosts` の控え（最大 20 件）、AWS の IP 一覧
 
+コードの変更（プルリクエスト）は受け付けていません。詳しくは[ご意見のお願い](CONTRIBUTING.md)を見てください。悪用されるおそれのある弱点は、公開の場に書かず[この方法](SECURITY.md)で知らせてください。
+
 ## 開発者向け
 
 ビルド方法、配布用ファイルの作り方、設計資料は[開発者向けの情報](docs/development.md)にあります。
+
+## 利用条件
+
+アプリは無料で使えます。ソースコードの著作権は kappa32o にあり、改変と再配布は許可していません（GitHub の利用規約で認められている範囲を除く）。
