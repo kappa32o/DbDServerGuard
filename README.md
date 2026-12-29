@@ -71,7 +71,7 @@ DbD はマッチングの前に、各地域のサーバーまでの Ping を測�
 
 ## 要望・不具合の連絡
 
-アプリ左下の「要望を送る」から送れます。GitHub のアカウントがあれば、[Issues](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml) にも書けます。Issues の内容は誰でも見られるので、IP アドレスや個人情報は書かないでください。
+アプリのタブの右にある「要望を送る」から送れます。GitHub のアカウントがあれば、[Issues](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml) にも書けます。Issues の内容は誰でも見られるので、IP アドレスや個人情報は書かないでください。
 
 届いた要望は、名前や連絡先を除いて要約し、[要望の一覧](https://github.com/kappa32o/DbDServerGuard/issues?q=is%3Aissue%20sort%3Areactions-%2B1-desc)で公開します。「受付」「検討中」「対応中」「対応済み」「見送り」のラベルで、今の状態が分かります。
 
