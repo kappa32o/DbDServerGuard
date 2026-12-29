@@ -62,8 +62,8 @@ public sealed class ServiceIpcClient
     public Task<IpcResponse> DisableAllAsync(CancellationToken cancellationToken = default) =>
         SendAsync(new IpcRequest { Command = IpcCommands.DisableAll }, IpcConstants.DefaultTimeoutMs, cancellationToken);
 
-    public Task<IpcResponse> DrainTrafficSamplesAsync(CancellationToken cancellationToken = default) =>
-        SendAsync(new IpcRequest { Command = IpcCommands.DrainTrafficSamples }, IpcConstants.DefaultTimeoutMs, cancellationToken);
+    public Task<IpcResponse> ReadTrafficTotalsAsync(CancellationToken cancellationToken = default) =>
+        SendAsync(new IpcRequest { Command = IpcCommands.ReadTrafficTotals }, IpcConstants.DefaultTimeoutMs, cancellationToken);
 
     public Task<IpcResponse> RunDiagnosticsAsync(CancellationToken cancellationToken = default) =>
         SendAsync(
@@ -246,18 +246,21 @@ public sealed class ServiceIpcClient
         return RunElevatedServiceCommandAsync(svcExe, $"--save-regions \"{Path.GetFullPath(tempJsonPath)}\"");
     }
 
-    public static string ResolveServiceExecutable(bool preferLocal)
+    /// <summary>
+    /// 管理者として実行してよいサービス EXE の候補。アプリの隣と Program Files だけに限る。
+    /// 親フォルダへさかのぼると、一般ユーザーが作れる C:\ 直下の EXE を実行しうるため。
+    /// </summary>
+    public static IReadOnlyList<string> GetServiceExecutableCandidates(bool preferLocal)
     {
         var besideExe = Path.Combine(AppContext.BaseDirectory, ServiceExeName);
-        var devSibling = Path.GetFullPath(Path.Combine(
-            AppContext.BaseDirectory, "..", "..", "..", "..",
-            "DbDServerGuard.Service", "bin", "Release", "net10.0-windows", ServiceExeName));
+        return preferLocal
+            ? new[] { besideExe, InstalledServiceExecutable }
+            : new[] { InstalledServiceExecutable, besideExe };
+    }
 
-        var candidates = preferLocal
-            ? new[] { besideExe, devSibling, InstalledServiceExecutable }
-            : new[] { InstalledServiceExecutable, besideExe, devSibling };
-
-        foreach (var path in candidates)
+    public static string ResolveServiceExecutable(bool preferLocal)
+    {
+        foreach (var path in GetServiceExecutableCandidates(preferLocal))
         {
             if (LocalPathValidator.IsSafeLocalPath(path, requireExeExtension: true) && File.Exists(path))
             {

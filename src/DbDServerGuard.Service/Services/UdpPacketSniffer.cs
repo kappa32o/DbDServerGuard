@@ -14,12 +14,11 @@ namespace DbDServerGuard.Service.Services;
 /// </summary>
 public sealed class UdpPacketSniffer : IDisposable
 {
-    private const int MaxTrackedServersPerInterval = 64;
-    private const double RttStateExpireMs = 60_000.0;
+    private const double RttStateExpireMs = TrafficLedger.ExpireMs;
     private const int MaxTracePacketsPerConnection = 30;
 
     private readonly List<Socket> _sockets = new();
-    private readonly ConcurrentDictionary<(IPAddress Ip, ushort Port), TrafficCounter> _counters = new();
+    private readonly TrafficLedger _ledger = new();
     private readonly ConcurrentDictionary<(IPAddress Ip, ushort Port), RttTrackerEntry> _rttTrackers = new();
     private readonly CaptureRestartPolicy _restartPolicy = new();
     private readonly string? _packetTracePath;
@@ -30,12 +29,6 @@ public sealed class UdpPacketSniffer : IDisposable
     private int _resumed;
     private volatile bool _usingEtw;
     private volatile LocalizedMessage? _lastError;
-
-    private sealed class TrafficCounter
-    {
-        public int Sent;
-        public int Received;
-    }
 
     private sealed class RttTrackerEntry
     {
@@ -173,23 +166,19 @@ public sealed class UdpPacketSniffer : IDisposable
         }
     }
 
-    public List<ServerTrafficSample> DrainSamples()
+    /// <summary>接続先ごとの累計を返す。読み取っても消さない。</summary>
+    public List<TrafficTotal> ReadTotals()
     {
         var nowMs = GetTimestampMs();
-        var list = new List<ServerTrafficSample>();
-        foreach (var key in _counters.Keys.ToList())
+        var list = _ledger.Snapshot(nowMs);
+        for (var i = 0; i < list.Count; i++)
         {
-            if (_counters.TryRemove(key, out var counter))
+            if (_rttTrackers.TryGetValue((list[i].ServerIp, list[i].Port), out var rttEntry))
             {
-                int? pingMs = null;
-                if (_rttTrackers.TryGetValue(key, out var rttEntry))
+                lock (rttEntry.Gate)
                 {
-                    lock (rttEntry.Gate)
-                    {
-                        pingMs = rttEntry.Estimator.EstimatedPingMs;
-                    }
+                    list[i] = list[i] with { EstimatedPingMs = rttEntry.Estimator.EstimatedPingMs };
                 }
-                list.Add(new ServerTrafficSample(key.Ip, key.Port, counter.Sent, counter.Received, pingMs));
             }
         }
 
@@ -249,19 +238,9 @@ public sealed class UdpPacketSniffer : IDisposable
     private void RecordObservedPacket(DetectedGameEndpoint endpoint, double timestampMs, int payloadLength)
     {
         var key = (Ip: endpoint.RemoteAddress, Port: endpoint.RemotePort);
-        if (_counters.Count >= MaxTrackedServersPerInterval && !_counters.ContainsKey(key))
+        if (_ledger.Record(endpoint, timestampMs) is { } evicted)
         {
-            return;
-        }
-
-        var counter = _counters.GetOrAdd(key, _ => new TrafficCounter());
-        if (endpoint.Direction == PacketDirection.Sent)
-        {
-            Interlocked.Increment(ref counter.Sent);
-        }
-        else
-        {
-            Interlocked.Increment(ref counter.Received);
+            _rttTrackers.TryRemove(evicted, out _);
         }
 
         var rttEntry = _rttTrackers.GetOrAdd(key, _ => new RttTrackerEntry { FirstSeenMs = timestampMs, LastSeenMs = timestampMs });
@@ -329,7 +308,7 @@ public sealed class UdpPacketSniffer : IDisposable
             try { s.Dispose(); } catch { }
         }
         _sockets.Clear();
-        _counters.Clear();
+        _ledger.Clear();
         _rttTrackers.Clear();
     }
 
