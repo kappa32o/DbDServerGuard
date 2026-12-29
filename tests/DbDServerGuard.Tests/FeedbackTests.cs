@@ -48,7 +48,9 @@ internal static class FeedbackTests
         Click(window, 0);
         window = new FeedbackWindow(FormPage, GitHubPage, opened.Add);
         Click(window, 1);
-        Check(opened.SequenceEqual(new[] { FormPage, GitHubPage }), "ボタンと開くページが合わない");
+        window = new FeedbackWindow(FormPage, GitHubPage, opened.Add);
+        Click(window, 2);
+        Check(opened.SequenceEqual(new[] { FormPage, GitHubPage, FeedbackLinks.List }), "ボタンと開くページが合わない");
 
         window = new FeedbackWindow(null, GitHubPage, opened.Add);
         Check(Panel(window).Visibility == Visibility.Collapsed, "フォームが未設定なのに出ている");

@@ -47,6 +47,8 @@ Dead by Daylight의 매칭 서버를 한국 서버(서울: `ap-northeast-2`) 중
 
 앱 왼쪽 아래의 "의견 보내기"에서 보낼 수 있습니다. GitHub 계정이 있으면 [Issues](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml)에도 쓸 수 있습니다. Issues는 누구나 볼 수 있으므로 IP 주소나 개인 정보는 쓰지 마세요.
 
+받은 의견은 이름과 연락처를 빼고 요약하여 [의견 목록](https://github.com/kappa32o/DbDServerGuard/issues?q=is%3Aissue)에 공개합니다. 라벨(접수, 검토 중, 진행 중, 완료, 보류)로 현재 상태를 알 수 있습니다.
+
 ## 시작하기
 
 1. 배포 폴더의 `DbDServerGuard.exe`를 실행합니다.

@@ -15,7 +15,7 @@
 
     <StackPanel x:Name="FormPanel" Margin="0,0,0,14">
       <Button Content="{l:Tr 'フォームで送る（アカウント不要）'}" Click="OpenForm_Click" Style="{StaticResource PrimaryButtonStyle}" />
-      <TextBlock Text="{l:Tr '名前やメールアドレスを書かずに送れます。内容は公開されず、開発者だけが読みます。'}"
+      <TextBlock Text="{l:Tr '名前やメールアドレスを書かずに送れます。要望は、名前や連絡先を除いて要約し、公開の一覧に載せます。'}"
                  FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="2,4,0,0" />
     </StackPanel>
 
@@ -30,6 +30,9 @@
     <TextBox x:Name="ErrorText" Visibility="Collapsed" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0"
              Background="Transparent" Foreground="{DynamicResource DangerBrush}" FontSize="12" Margin="0,0,0,8" />
 
-    <Button Content="{l:Tr '閉じる'}" IsCancel="True" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Right" MinWidth="90" />
+    <DockPanel LastChildFill="False">
+      <Button DockPanel.Dock="Left" Content="{l:Tr '要望の一覧を見る'}" Click="OpenList_Click" Style="{StaticResource SecondaryButtonStyle}" />
+      <Button DockPanel.Dock="Right" Content="{l:Tr '閉じる'}" IsCancel="True" Style="{StaticResource SecondaryButtonStyle}" MinWidth="90" />
+    </DockPanel>
   </StackPanel>
 </Window>
