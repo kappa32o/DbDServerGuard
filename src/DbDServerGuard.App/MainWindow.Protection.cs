@@ -23,7 +23,12 @@ public partial class MainWindow
         _launchPromptOpen = true;
         try
         {
-            var lastRegions = _catalog.SanitizeAllowed(_settings.SelectedRegions).ToList();
+            var lastRegions = L.Regions.Sort(_catalog.SanitizeAllowed(_settings.SelectedRegions)).ToList();
+            if (!PresetRegions.IsAvailable && lastRegions.Count == 0)
+            {
+                SetFooter(L.T("優先するサーバーがまだ選ばれていません。"));
+                return;
+            }
             var lastDisplay = string.Join(" / ", lastRegions.Select(_catalog.GetShortName));
 
             var dialog = new LaunchPromptWindow(
@@ -48,7 +53,7 @@ public partial class MainWindow
             }
             else
             {
-                SetFooter("DbD起動確認: 今回はブロックを有効化しませんでした。");
+                SetFooter(L.T("DbD起動確認: 今回はブロックを有効化しませんでした。"));
             }
         }
         finally
@@ -62,8 +67,8 @@ public partial class MainWindow
         if (!_serviceConnected)
         {
             System.Windows.MessageBox.Show(
-                "バックグラウンド機能に接続できていません。上部の「バックグラウンド機能をセットアップ」ボタンを押して初回セットアップを完了してください。",
-                "バックグラウンド機能未接続",
+                L.T("バックグラウンド機能に接続できていません。上部の「バックグラウンド機能をセットアップ」ボタンを押して初回セットアップを完了してください。"),
+                L.T("バックグラウンド機能未接続"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             return ApplyOutcome.Failed;
@@ -74,19 +79,19 @@ public partial class MainWindow
 
         if (plan is null)
         {
-            System.Windows.MessageBox.Show("少なくとも1つのリージョンを選択してください。", "DbDServerGuard", MessageBoxButton.OK, MessageBoxImage.Warning);
+            System.Windows.MessageBox.Show(L.T("少なくとも1つのリージョンを選択してください。"), "DbDServerGuard", MessageBoxButton.OK, MessageBoxImage.Warning);
             return ApplyOutcome.NoRegionSelected;
         }
 
         ApplyButton.IsEnabled = false;
-        SetFooter("サーバー優先設定（hosts）を適用しています...");
+        SetFooter(L.T("サーバー優先設定（hosts）を適用しています..."));
 
         try
         {
             var resp = await _ipcClient.ApplyAsync(plan.AllowedRegions);
             if (!resp.Ok)
             {
-                throw new InvalidOperationException(resp.Error ?? "サービスからの応答が不正でした。");
+                throw new InvalidOperationException(resp.Error ?? L.T("サービスからの応答が不正でした。"));
             }
 
             _settings.SelectedRegions = plan.AllowedRegions.ToList();
@@ -101,7 +106,7 @@ public partial class MainWindow
                 await RefreshObservedStatusAsync();
             }
 
-            SetFooter($"適用完了（許可: {string.Join(", ", plan.AllowedRegions.Select(_catalog.GetShortName))}）");
+            SetFooter(L.F("適用完了（許可: {0}）", string.Join(", ", L.Regions.Sort(plan.AllowedRegions).Select(_catalog.GetShortName))));
             return ApplyOutcome.Applied;
         }
         catch (OperationCanceledException)
@@ -112,8 +117,8 @@ public partial class MainWindow
         catch (Exception ex)
         {
             await RefreshObservedStatusAsync();
-            System.Windows.MessageBox.Show($"適用中にエラーが発生しました:\n{ex.Message}", "適用エラー", MessageBoxButton.OK, MessageBoxImage.Error);
-            SetFooter($"適用エラー: {ex.Message}");
+            System.Windows.MessageBox.Show(L.F("適用中にエラーが発生しました:\n{0}", ex.Message), L.T("適用エラー"), MessageBoxButton.OK, MessageBoxImage.Error);
+            SetFooter(L.F("適用エラー: {0}", ex.Message));
             return ApplyOutcome.Failed;
         }
         finally
@@ -130,7 +135,7 @@ public partial class MainWindow
             if (!resp.Ok)
             {
                 await RefreshObservedStatusAsync();
-                throw new InvalidOperationException(resp.Error ?? "解除に失敗しました。");
+                throw new InvalidOperationException(resp.Error ?? L.T("解除に失敗しました。"));
             }
             _serviceConnected = true;
             UpdateServiceVersionState(resp.ServiceVersion);
@@ -144,21 +149,21 @@ public partial class MainWindow
                 await RefreshObservedStatusAsync();
             }
             SetFooter(string.IsNullOrWhiteSpace(resp.Warning)
-                ? "通常モードへ戻し、DNSをフラッシュしました。"
-                : $"通常モードへ戻しました（注意: {resp.Warning}）");
+                ? L.T("通常モードへ戻し、DNSをフラッシュしました。")
+                : L.F("通常モードへ戻しました（注意: {0}）", resp.Warning));
         }
         catch (Exception ex)
         {
             await RefreshObservedStatusAsync();
-            System.Windows.MessageBox.Show($"解除中にエラーが発生しました:\n{ex.Message}", "解除エラー", MessageBoxButton.OK, MessageBoxImage.Error);
+            System.Windows.MessageBox.Show(L.F("解除中にエラーが発生しました:\n{0}", ex.Message), L.T("解除エラー"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
-    private async void PresetTokyoOnly_Click(object sender, RoutedEventArgs e) =>
-        await ApplyPresetAsync(new[] { "ap-northeast-1" });
+    private async void PresetPrimary_Click(object sender, RoutedEventArgs e) =>
+        await ApplyPresetAsync(PresetRegions.PrimaryOnly);
 
-    private async void PresetTokyoSeoul_Click(object sender, RoutedEventArgs e) =>
-        await ApplyPresetAsync(new[] { "ap-northeast-1", "ap-northeast-2" });
+    private async void PresetPrimaryBackup_Click(object sender, RoutedEventArgs e) =>
+        await ApplyPresetAsync(PresetRegions.PrimaryAndBackup);
 
     private async void ApplySelected_Click(object sender, RoutedEventArgs e) =>
         await ApplySelectedAsync();

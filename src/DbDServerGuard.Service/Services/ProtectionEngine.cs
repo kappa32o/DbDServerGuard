@@ -126,7 +126,7 @@ public sealed class ProtectionEngine
             if (fwCleanup.Status == LegacyFirewallCleanupStatus.DeleteFailed)
             {
                 throw new InvalidOperationException(
-                    $"hosts の制限は解除しましたが、旧バージョン由来の FW ルールを削除できませんでした: {fwCleanup.Message}");
+                    L.F("hosts の制限は解除しましたが、旧バージョン由来の FW ルールを削除できませんでした: {0}", fwCleanup.Message));
             }
             return fwCleanup.IsWarning ? fwCleanup.Message : null;
         }
@@ -169,7 +169,7 @@ public sealed class ProtectionEngine
             if (fwCleanup.Status == LegacyFirewallCleanupStatus.DeleteFailed)
             {
                 throw new InvalidOperationException(
-                    $"hosts は初期化しましたが、旧バージョン由来の FW ルールを削除できませんでした: {fwCleanup.Message}");
+                    L.F("hosts は初期化しましたが、旧バージョン由来の FW ルールを削除できませんでした: {0}", fwCleanup.Message));
             }
             return fwCleanup.IsWarning ? fwCleanup.Message : null;
         }

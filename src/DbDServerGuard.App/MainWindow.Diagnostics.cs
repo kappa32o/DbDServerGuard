@@ -1,6 +1,7 @@
 using System.Text;
 using System.Windows;
 using DbDServerGuard.App.Services;
+using DbDServerGuard.Core;
 
 namespace DbDServerGuard.App;
 
@@ -10,10 +11,8 @@ public partial class MainWindow
     private async void ResetHosts_Click(object sender, RoutedEventArgs e)
     {
         var res = System.Windows.MessageBox.Show(
-            "hosts ファイルを Windows の初期状態へリセットします。\n" +
-            "（他のソフトが hosts に書き込んだ内容も消去されます。管理者承認が必要です）\n" +
-            "実行してよろしいですか？",
-            "hosts リセットの確認",
+            L.T("hosts ファイルを Windows の初期状態へリセットします。\n（他のソフトが hosts に書き込んだ内容も消去されます。管理者承認が必要です）\n実行してよろしいですか？"),
+            L.T("hosts リセットの確認"),
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
         if (res != MessageBoxResult.Yes) return;
@@ -22,16 +21,16 @@ public partial class MainWindow
         {
             var warning = await ServiceIpcClient.RunElevatedResetHostsAsync();
             await RefreshObservedStatusAsync();
-            SetFooter("hosts ファイルを初期状態にリセットしました。");
+            SetFooter(L.T("hosts ファイルを初期状態にリセットしました。"));
             ShowAdminWarning(warning);
         }
         catch (OperationCanceledException)
         {
-            SetFooter("hosts リセットがキャンセルされました。");
+            SetFooter(L.T("hosts リセットがキャンセルされました。"));
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show($"リセットに失敗しました:\n{ex.Message}", "エラー", MessageBoxButton.OK, MessageBoxImage.Error);
+            System.Windows.MessageBox.Show(L.F("リセットに失敗しました:\n{0}", ex.Message), L.T("エラー"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -39,31 +38,31 @@ public partial class MainWindow
     {
         if (!_serviceConnected)
         {
-            DiagnosticsOutputBox.Text = "[注意] バックグラウンド機能未接続\n     上部の「バックグラウンド機能をセットアップ」ボタンを押して初回セットアップを完了してください。";
+            DiagnosticsOutputBox.Text = L.T("[注意] バックグラウンド機能未接続\n     上部の「バックグラウンド機能をセットアップ」ボタンを押して初回セットアップを完了してください。");
             return;
         }
 
-        DiagnosticsOutputBox.Text = "診断を実行しています...";
+        DiagnosticsOutputBox.Text = L.T("診断を実行しています...");
         try
         {
             var resp = await _ipcClient.RunDiagnosticsAsync();
             if (!resp.Ok || resp.Diagnostics is null)
             {
-                throw new InvalidOperationException(resp.Error ?? "診断結果を取得できませんでした。");
+                throw new InvalidOperationException(resp.Error ?? L.T("診断結果を取得できませんでした。"));
             }
 
             var sb = new StringBuilder();
             foreach (var item in resp.Diagnostics)
             {
-                sb.AppendLine($"{(item.Passed ? "[OK]" : "[注意]")} {item.Title}");
+                sb.AppendLine($"{(item.Passed ? "[OK]" : L.T("[注意]"))} {item.Title}");
                 sb.AppendLine($"     {item.Detail}");
             }
             DiagnosticsOutputBox.Text = sb.ToString().TrimEnd();
-            SetFooter("セルフチェック診断が完了しました。");
+            SetFooter(L.T("セルフチェック診断が完了しました。"));
         }
         catch (Exception ex)
         {
-            DiagnosticsOutputBox.Text = $"診断中にエラーが発生しました: {ex.Message}";
+            DiagnosticsOutputBox.Text = L.F("診断中にエラーが発生しました: {0}", ex.Message);
         }
     }
 }

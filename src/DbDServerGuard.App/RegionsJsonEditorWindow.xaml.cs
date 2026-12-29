@@ -22,7 +22,7 @@ public partial class RegionsJsonEditorWindow : Window
         InitializeComponent();
         _regionsJsonPath = regionsJsonPath;
         _elevatedSaveAsync = elevatedSaveAsync;
-        PathText.Text = $"対象ファイル: {_regionsJsonPath}";
+        PathText.Text = L.F("対象ファイル: {0}", _regionsJsonPath);
         LoadCurrentContent();
     }
 
@@ -33,18 +33,18 @@ public partial class RegionsJsonEditorWindow : Window
             if (File.Exists(_regionsJsonPath))
             {
                 JsonEditorBox.Text = SafeFileIo.ReadAllTextBounded(_regionsJsonPath, MaxRegionsFileBytes);
-                ValidationStatusText.Text = "ファイルを読み込みました。";
+                ValidationStatusText.Text = L.T("ファイルを読み込みました。");
             }
             else
             {
                 JsonEditorBox.Text = string.Empty;
-                ValidationStatusText.Text = "ファイルがまだ存在しません。保存すると新規作成されます。";
+                ValidationStatusText.Text = L.T("ファイルがまだ存在しません。保存すると新規作成されます。");
             }
         }
         catch (Exception ex)
         {
             JsonEditorBox.IsReadOnly = true;
-            ValidationStatusText.Text = $"読み込みエラー: {ex.Message}";
+            ValidationStatusText.Text = L.F("読み込みエラー: {0}", ex.Message);
         }
     }
 
@@ -53,11 +53,11 @@ public partial class RegionsJsonEditorWindow : Window
         try
         {
             var parsed = RegionCatalog.Parse(JsonEditorBox.Text);
-            ValidationStatusText.Text = $"検証 OK（選択可能 {parsed.Regions.Count} リージョン / 常時ブロック {parsed.AlwaysBlocked.Count} リージョン）";
+            ValidationStatusText.Text = L.F("検証 OK（選択可能 {0} リージョン / 常時ブロック {1} リージョン）", parsed.Regions.Count, parsed.AlwaysBlocked.Count);
         }
         catch (Exception ex)
         {
-            ValidationStatusText.Text = $"検証エラー: {ex.Message}";
+            ValidationStatusText.Text = L.F("検証エラー: {0}", ex.Message);
         }
     }
 
@@ -79,14 +79,14 @@ public partial class RegionsJsonEditorWindow : Window
         }
         catch (OperationCanceledException)
         {
-            ValidationStatusText.Text = "管理者権限の承認がキャンセルされたため、保存を中止しました。";
+            ValidationStatusText.Text = L.T("管理者権限の承認がキャンセルされたため、保存を中止しました。");
         }
         catch (Exception ex)
         {
-            ValidationStatusText.Text = $"保存できませんでした: {ex.Message}";
+            ValidationStatusText.Text = L.F("保存できませんでした: {0}", ex.Message);
             System.Windows.MessageBox.Show(
-                $"内容に問題があるか、保存に失敗しました:\n{ex.Message}",
-                "regions.json の保存エラー",
+                L.F("内容に問題があるか、保存に失敗しました:\n{0}", ex.Message),
+                L.T("regions.json の保存エラー"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }

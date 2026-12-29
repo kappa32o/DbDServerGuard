@@ -29,7 +29,7 @@ public sealed class UdpPacketSniffer : IDisposable
     private int _networkChanged;
     private int _resumed;
     private volatile bool _usingEtw;
-    private volatile string? _lastError;
+    private volatile LocalizedMessage? _lastError;
 
     private sealed class TrafficCounter
     {
@@ -69,7 +69,7 @@ public sealed class UdpPacketSniffer : IDisposable
 
     /// <summary>監視が正常に稼働しているか。</summary>
     public bool IsRunning => _usingEtw ? _etwSniffer.IsRunning : _session?.Health.IsHealthy == true;
-    public string? LastError => _usingEtw ? _etwSniffer.LastError : _lastError;
+    public string? LastError => (_usingEtw ? _etwSniffer.LastError : _lastError)?.ToString();
 
     /// <summary>1秒ごとに呼び出し、停止・ネットワーク変更・スリープ復帰を検知したら監視を再起動する。</summary>
     public void Maintain()
@@ -115,7 +115,7 @@ public sealed class UdpPacketSniffer : IDisposable
         _capturedAddresses = localIpv4s;
         if (localIpv4s.Count == 0)
         {
-            _lastError = "監視可能なIPv4ネットワークインターフェースが見つかりませんでした。";
+            _lastError = L.Defer("監視可能なIPv4ネットワークインターフェースが見つかりませんでした。");
             return false;
         }
 
@@ -147,7 +147,7 @@ public sealed class UdpPacketSniffer : IDisposable
             catch (Exception ex)
             {
                 socket?.Dispose();
-                _lastError = ex.Message;
+                _lastError = L.Raw(ex.Message);
             }
         }
 
@@ -164,7 +164,7 @@ public sealed class UdpPacketSniffer : IDisposable
         {
             if (!session.IsStopping)
             {
-                _lastError = ex.Message;
+                _lastError = L.Raw(ex.Message);
             }
         }
         finally

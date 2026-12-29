@@ -190,13 +190,14 @@ public sealed class IpcPipeServer
                     }
                 }
 
+                using var localization = L.UseScope(request.GetLocalization());
                 IpcResponse response;
                 var isPriority = IsPriorityUnlockCommand(request.Command);
                 if (!isPriority && trackedPid != 0)
                 {
                     if (!TryAcquireActiveRequestSlot(trackedPid))
                     {
-                        response = IpcResponse.Fail("同時処理数の上限に達しました。しばらく待ってから再試行してください。");
+                        response = IpcResponse.Fail(L.T("同時処理数の上限に達しました。しばらく待ってから再試行してください。"));
                         using var rejectWriteCts = CancellationTokenSource.CreateLinkedTokenSource(serviceStopping);
                         rejectWriteCts.CancelAfter(IpcConstants.DefaultTimeoutMs);
                         await IpcFraming.WriteMessageAsync(pipe, response, IpcConstants.MaxMessageBytes, rejectWriteCts.Token).ConfigureAwait(false);

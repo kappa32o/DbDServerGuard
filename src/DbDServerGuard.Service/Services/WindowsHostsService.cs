@@ -48,7 +48,7 @@ public sealed class WindowsHostsService
         var info = new FileInfo(HostsPath);
         if (info.Length > MaxHostsFileBytes)
         {
-            throw new InvalidDataException($"hosts ファイルが想定サイズ上限（{MaxHostsFileBytes} バイト）を超えています。");
+            throw new InvalidDataException(L.F("hosts ファイルが想定サイズ上限（{0} バイト）を超えています。", MaxHostsFileBytes));
         }
 
         var bytes = File.ReadAllBytes(HostsPath);

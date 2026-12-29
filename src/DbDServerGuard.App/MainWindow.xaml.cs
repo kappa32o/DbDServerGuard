@@ -34,7 +34,7 @@ public partial class MainWindow : Window
     private RegionCatalog _catalog;
     private readonly string? _catalogError;
     private long _nextStatusRetryAt;
-    private AppSettings _settings;
+    private readonly AppSettings _settings;
     private MatchHistoryStore _history;
     private RegionOnlineStatus? _regionOnlineStatus;
     private ProtectionStatus _lastStatus = new(ProtectionHealth.Disabled, ProtectionWarnReason.None, null);
@@ -62,18 +62,14 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<RegionItemViewModel> _regionItems = new();
     private readonly ObservableCollection<HistoryRowViewModel> _historyRows = new();
 
-    public MainWindow(bool startMinimized = false)
+    public MainWindow(AppSettings settings, bool startMinimized = false)
     {
         InitializeComponent();
 
-        // UI は通常権限で動作するため、ユーザー専用の %LOCALAPPDATA% に UI 設定・履歴・GeoIP キャッシュを保存する。
-        // LocalSystem サービスはこのフォルダに一切触れない（信頼境界を完全分離）。
-        _appDataDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "DbDServerGuard");
+        _appDataDir = App.AppDataDirectory;
         Directory.CreateDirectory(_appDataDir);
 
-        _settingsPath = Path.Combine(_appDataDir, "settings.json");
+        _settingsPath = App.SettingsPath;
         _historyPath = Path.Combine(_appDataDir, "matches.json");
         _geoIpCachePath = Path.Combine(_appDataDir, "geoip-cache.json");
         _regionsJsonPath = ResolveRegionsJsonPath();
@@ -91,7 +87,7 @@ public partial class MainWindow : Window
         _lobbyOverlay = new LobbyOverlayWindow();
 
         (_catalog, _catalogError) = RegionCatalog.LoadOrBuiltIn(_regionsJsonPath);
-        _settings = AppSettings.Load(_settingsPath);
+        _settings = settings;
         _history = MatchHistoryStore.Load(_historyPath);
 
         ((App)System.Windows.Application.Current).ApplyTheme(_settings.DarkTheme);
@@ -145,7 +141,7 @@ public partial class MainWindow : Window
         });
     }
 
-    private static string ResolveRegionsJsonPath()
+    internal static string ResolveRegionsJsonPath()
     {
         // Program Files にサービスが配置済みの場合は、配布フォルダから UI を起動したときも
         // サービス側と同じ regions.json を参照・編集できるよう Program Files 側を優先する。
@@ -173,9 +169,9 @@ public partial class MainWindow : Window
             return;
         }
 
-        const string title = "regions.json を読み込めませんでした";
-        const string summary = "アプリに内蔵されたリージョン定義で起動しました。";
-        SetFooter($"{title}。{summary}");
+        var title = L.T("regions.json を読み込めませんでした");
+        var summary = L.T("アプリに内蔵されたリージョン定義で起動しました。");
+        SetFooter($"{title} - {summary}");
         if (!canShowDialog)
         {
             ShowTrayBalloon(title, summary, WinForms.ToolTipIcon.Warning);
@@ -183,9 +179,7 @@ public partial class MainWindow : Window
         }
 
         System.Windows.MessageBox.Show(
-            $"{summary}制限と監視は通常どおり使えます。\n\n" +
-            "独自に編集した内容は反映されていません。ファイルを直してから、「設定・診断」タブの「regions.json を再読み込み」を押してください。\n\n" +
-            $"場所: {_regionsJsonPath}\n原因: {_catalogError}",
+            L.F("{0}制限と監視は通常どおり使えます。\n\n独自に編集した内容は反映されていません。ファイルを直してから、「設定・診断」タブの「regions.json を再読み込み」を押してください。\n\n場所: {1}\n原因: {2}", summary, _regionsJsonPath, _catalogError),
             title,
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
@@ -210,6 +204,9 @@ public partial class MainWindow : Window
             ShowLobbyOverlayCheckBox.IsChecked = _settings.ShowLobbyOverlay;
             SelectOverlayPositionCombo(_settings.OverlayPosition);
             DarkThemeCheckBox.IsChecked = _settings.DarkTheme;
+            ApplyRegionPreferenceToUi();
+            LanguageComboBox.ItemsSource = Languages.All;
+            LanguageComboBox.SelectedItem = L.Current.Language;
 
             RebuildRegionItems();
         }

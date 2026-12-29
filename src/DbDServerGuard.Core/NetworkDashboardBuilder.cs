@@ -40,25 +40,25 @@ public static class NetworkDashboardBuilder
     {
         // 1. DbD 本体ノード
         var gameNode = isGameRunning
-            ? new DashboardNodeState("起動中", DashboardTone.Success)
-            : new DashboardNodeState("待機中", DashboardTone.Muted);
+            ? new DashboardNodeState(L.T("起動中"), DashboardTone.Success)
+            : new DashboardNodeState(L.T("待機中"), DashboardTone.Muted);
 
         // 2. サービス＋監視バッジ
         string svcText;
         DashboardTone svcTone;
         if (!serviceConnected)
         {
-            svcText = "バックグラウンド機能: 未接続";
+            svcText = L.T("バックグラウンド機能: 未接続");
             svcTone = DashboardTone.Warning;
         }
         else if (snifferRunning)
         {
-            svcText = $"バックグラウンド機能: 稼働中 · {snifferBackend}監視";
+            svcText = L.F("バックグラウンド機能: 稼働中 · {0}監視", snifferBackend);
             svcTone = DashboardTone.Success;
         }
         else
         {
-            svcText = "バックグラウンド機能: 稼働中 · 監視停止";
+            svcText = L.T("バックグラウンド機能: 稼働中 · 監視停止");
             svcTone = DashboardTone.Warning;
         }
 
@@ -66,44 +66,44 @@ public static class NetworkDashboardBuilder
         DashboardNodeState hostsNode;
         if (!serviceConnected)
         {
-            hostsNode = new DashboardNodeState("確認不可", DashboardTone.Muted);
+            hostsNode = new DashboardNodeState(L.T("確認不可"), DashboardTone.Muted);
         }
         else if (status.Health == ProtectionHealth.Unknown)
         {
-            hostsNode = new DashboardNodeState("読取不可", DashboardTone.Warning);
+            hostsNode = new DashboardNodeState(L.T("読取不可"), DashboardTone.Warning);
         }
         else if (status.Health == ProtectionHealth.Warning &&
                  status.WarnReason == ProtectionWarnReason.HostsOutdated)
         {
-            hostsNode = new DashboardNodeState("要確認", DashboardTone.Warning);
+            hostsNode = new DashboardNodeState(L.T("要確認"), DashboardTone.Warning);
         }
         else if (status.AllowedRegions is { Count: > 0 } allowed &&
                  status.Health is ProtectionHealth.Active or ProtectionHealth.Warning)
         {
-            var shortNames = allowed.Select(catalog.GetShortName).ToList();
+            var shortNames = L.Regions.Sort(allowed).Select(catalog.GetShortName).ToList();
             var label = shortNames.Count == 1
-                ? $"ON · {shortNames[0]}のみ"
-                : $"ON · {shortNames[0]}他{shortNames.Count - 1}";
+                ? L.F("ON · {0}のみ", shortNames[0])
+                : L.F("ON · {0}他{1}", shortNames[0], shortNames.Count - 1);
             hostsNode = new DashboardNodeState(label, DashboardTone.Success);
         }
         else
         {
-            hostsNode = new DashboardNodeState("OFF · 全地域", DashboardTone.Muted);
+            hostsNode = new DashboardNodeState(L.T("OFF · 全地域"), DashboardTone.Muted);
         }
 
         // 4. 接続先サーバーノード
         DashboardNodeState serverNode;
         if (!serviceConnected)
         {
-            serverNode = new DashboardNodeState("未セットアップ", DashboardTone.Warning);
+            serverNode = new DashboardNodeState(L.T("未セットアップ"), DashboardTone.Warning);
         }
         else if (string.IsNullOrWhiteSpace(connectionPhaseLabel))
         {
-            serverNode = new DashboardNodeState("未接続", DashboardTone.Muted);
+            serverNode = new DashboardNodeState(L.T("未接続"), DashboardTone.Muted);
         }
         else
         {
-            var regionPart = string.IsNullOrWhiteSpace(connectionRegionLabel) ? "確認中" : connectionRegionLabel;
+            var regionPart = string.IsNullOrWhiteSpace(connectionRegionLabel) ? L.T("確認中") : connectionRegionLabel;
             var pingSuffix = estimatedPingMs.HasValue ? $" {estimatedPingMs.Value}ms" : "";
             var text = $"{connectionPhaseLabel} · {regionPart}{pingSuffix}";
             var tone = (isOutsideAllowed || isHighPing)

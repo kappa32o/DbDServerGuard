@@ -52,7 +52,7 @@ public static class BoundedHttp
 
         if (response.Content.Headers.ContentLength is long declaredLength && declaredLength > maxBytes)
         {
-            throw new InvalidDataException($"HTTP レスポンスがサイズ上限（{maxBytes} バイト）を超えています。");
+            throw new InvalidDataException(L.F("HTTP レスポンスがサイズ上限（{0} バイト）を超えています。", maxBytes));
         }
 
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
@@ -71,7 +71,7 @@ public static class BoundedHttp
             total += read;
             if (total > maxBytes)
             {
-                throw new InvalidDataException($"HTTP レスポンスがサイズ上限（{maxBytes} バイト）を超えました。");
+                throw new InvalidDataException(L.F("HTTP レスポンスがサイズ上限（{0} バイト）を超えました。", maxBytes));
             }
 
             ms.Write(buffer, 0, read);

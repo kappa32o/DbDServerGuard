@@ -36,7 +36,8 @@ public sealed class EtwUdpSniffer : IDisposable
     private volatile bool _stopping;
 
     public bool IsRunning => _processThread is { IsAlive: true } && !_stopping;
-    public string? LastError { get; private set; }
+    /// <summary>直近のエラー。要求した画面の言語で返せるよう、訳す前の形で持つ。</summary>
+    public LocalizedMessage? LastError { get; private set; }
 
     public EtwUdpSniffer(Action<DetectedGameEndpoint, double, int> onPacket)
     {
@@ -56,7 +57,7 @@ public sealed class EtwUdpSniffer : IDisposable
 
         if (!Environment.Is64BitProcess)
         {
-            LastError = "ETW ネイティブ監視は 64-bit プロセスのみ対応です。";
+            LastError = L.Defer("ETW ネイティブ監視は 64-bit プロセスのみ対応です。");
             return false;
         }
 
@@ -91,7 +92,7 @@ public sealed class EtwUdpSniffer : IDisposable
             var status = StartTraceW(out _sessionHandle, SessionName, propsPtr);
             if (status != 0)
             {
-                LastError = $"StartTraceW 失敗 (code={status})";
+                LastError = L.Defer("StartTraceW 失敗 (code={0})", status);
                 _sessionHandle = 0;
                 return false;
             }
@@ -108,7 +109,7 @@ public sealed class EtwUdpSniffer : IDisposable
                 IntPtr.Zero);
             if (status != 0)
             {
-                LastError = $"EnableTraceEx2 失敗 (code={status})";
+                LastError = L.Defer("EnableTraceEx2 失敗 (code={0})", status);
                 Stop();
                 return false;
             }
@@ -123,7 +124,7 @@ public sealed class EtwUdpSniffer : IDisposable
             _traceHandle = OpenTraceW(ref logfile);
             if (_traceHandle == InvalidTraceHandle)
             {
-                LastError = $"OpenTraceW 失敗 (win32={Marshal.GetLastWin32Error()})";
+                LastError = L.Defer("OpenTraceW 失敗 (win32={0})", Marshal.GetLastWin32Error());
                 Stop();
                 return false;
             }
@@ -140,7 +141,7 @@ public sealed class EtwUdpSniffer : IDisposable
         }
         catch (Exception ex)
         {
-            LastError = ex.Message;
+            LastError = L.Raw(ex.Message);
             Stop();
             return false;
         }
@@ -158,14 +159,14 @@ public sealed class EtwUdpSniffer : IDisposable
             var status = ProcessTrace(handles, 1, IntPtr.Zero, IntPtr.Zero);
             if (status != 0 && !_stopping)
             {
-                LastError = $"ProcessTrace 終了 (code={status})";
+                LastError = L.Defer("ProcessTrace 終了 (code={0})", status);
             }
         }
         catch (Exception ex)
         {
             if (!_stopping)
             {
-                LastError = ex.Message;
+                LastError = L.Raw(ex.Message);
             }
         }
     }

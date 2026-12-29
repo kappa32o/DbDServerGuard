@@ -1,6 +1,6 @@
 # DbDServerGuard
 
-[日本語](README.md) | English
+[日本語](README.md) | English | [한국어](README.ko.md)
 
 A Windows tool that helps Dead by Daylight match you on the server regions you choose, and shows which region you are actually connected to.
 
@@ -14,9 +14,9 @@ Before matchmaking, the game measures its ping to each AWS GameLift region. DbDS
 
 The English version does not assume which country you live in.
 
-- **Nearest server**: on first use, the app measures the ping to every region in its list and picks the fastest one.
-- **Nearest + next nearest**: also allows the second fastest region, for times when queues are long.
-- **Pick it yourself**: you can change both regions at any time, for example to play with friends in another part of the world. You can also tick any combination of regions in the list.
+- **Nearest server**: on first use, the app measures the ping to every region in its list and suggests the nearest one. You confirm or change it.
+- **Nearest + next nearest**: also allows a second region, for times when queues are long.
+- **Pick it yourself**: change both regions at any time with **Change preferred servers** in the **Settings & Diagnostics** tab, for example to play with friends in another part of the world. The app restarts to apply the change. You can also tick any combination of regions in the list.
 - **Turn off**: removes the restriction and restores the `hosts` file.
 
 Your display language and your region are separate settings. If you use a VPN, measure again after connecting or disconnecting, because the nearest region may change. If some regions could not be measured, the app tells you so instead of guessing.

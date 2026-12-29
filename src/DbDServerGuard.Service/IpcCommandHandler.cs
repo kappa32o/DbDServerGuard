@@ -40,9 +40,15 @@ public sealed class IpcCommandHandler
 
     public async Task<IpcResponse> HandleAsync(IpcRequest request, CancellationToken cancellationToken = default)
     {
-        if (request is null || string.IsNullOrWhiteSpace(request.Command))
+        if (request is null)
         {
-            return IpcResponse.Fail("コマンドが指定されていません。");
+            return IpcResponse.Fail(L.T("コマンドが指定されていません。"));
+        }
+
+        using var localization = L.UseScope(request.GetLocalization());
+        if (string.IsNullOrWhiteSpace(request.Command))
+        {
+            return IpcResponse.Fail(L.T("コマンドが指定されていません。"));
         }
 
         try
@@ -56,12 +62,12 @@ public sealed class IpcCommandHandler
                 IpcCommands.RunDiagnostics => await HandleRunDiagnosticsAsync(),
                 IpcCommands.RefreshAwsRanges => await HandleRefreshAwsRangesAsync(cancellationToken),
                 IpcCommands.LookupAwsIps => HandleLookupAwsIps(request.IpAddresses),
-                _ => IpcResponse.Fail($"許可されていないコマンドです: {request.Command}"),
+                _ => IpcResponse.Fail(L.F("許可されていないコマンドです: {0}", request.Command)),
             };
         }
         catch (OperationCanceledException)
         {
-            return IpcResponse.Fail("処理がキャンセルされました。");
+            return IpcResponse.Fail(L.T("処理がキャンセルされました。"));
         }
         catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException or IOException or UnauthorizedAccessException or HttpRequestException)
         {
@@ -70,7 +76,7 @@ public sealed class IpcCommandHandler
         catch
         {
             // 内部の予期しない例外文（NullReferenceException 等）をそのまま外部へ返さない
-            return IpcResponse.Fail("要求の処理中に内部エラーが発生しました。");
+            return IpcResponse.Fail(L.T("要求の処理中に内部エラーが発生しました。"));
         }
     }
 
@@ -104,19 +110,19 @@ public sealed class IpcCommandHandler
         var catalog = GetCurrentCatalog();
         if (request.AllowedRegions is null || request.AllowedRegions.Count == 0)
         {
-            return IpcResponse.Fail("許可するリージョンが 1 つも指定されていません。");
+            return IpcResponse.Fail(L.T("許可するリージョンが 1 つも指定されていません。"));
         }
 
         if (request.AllowedRegions.Any(string.IsNullOrWhiteSpace))
         {
-            return IpcResponse.Fail("不正なリージョン指定が含まれています。");
+            return IpcResponse.Fail(L.T("不正なリージョン指定が含まれています。"));
         }
 
         // リージョンコードはサービス側が信頼する regions.json でサニタイズする
         var plan = BlockPlan.Create(request.AllowedRegions, catalog);
         if (plan is null)
         {
-            return IpcResponse.Fail("有効なリージョンコードが指定されていません。");
+            return IpcResponse.Fail(L.T("有効なリージョンコードが指定されていません。"));
         }
 
         await _engine.ApplyAsync(plan, catalog, cancellationToken).ConfigureAwait(false);

@@ -305,10 +305,10 @@ public sealed class DeadByQueueClient
     {
         if (totalSeconds < 60)
         {
-            return $"{totalSeconds}秒";
+            return L.F("{0}秒", totalSeconds);
         }
         var mins = totalSeconds / 60;
         var secs = totalSeconds % 60;
-        return secs == 0 ? $"{mins}分" : $"{mins}分{secs}秒";
+        return secs == 0 ? L.F("{0}分", mins) : L.F("{0}分{1}秒", mins, secs);
     }
 }

@@ -19,13 +19,13 @@ public static class SafeFileIo
             var dir = Path.GetDirectoryName(fullPath);
             if (!string.IsNullOrEmpty(dir) && IsReparsePoint(dir))
             {
-                throw new IOException($"リパースポイント（リンク）を含むフォルダへの操作は拒否されました: {dir}");
+                throw new IOException(L.F("リパースポイント（リンク）を含むフォルダへの操作は拒否されました: {0}", dir));
             }
         }
 
         if (IsReparsePoint(fullPath))
         {
-            throw new IOException($"リパースポイント（リンク）への操作は拒否されました: {fullPath}");
+            throw new IOException(L.F("リパースポイント（リンク）への操作は拒否されました: {0}", fullPath));
         }
     }
 
@@ -67,18 +67,18 @@ public static class SafeFileIo
         {
             if (IsReparsePoint(dir))
             {
-                throw new IOException($"リパースポイント（リンク）を含むフォルダへの書き込みは拒否されました: {dir}");
+                throw new IOException(L.F("リパースポイント（リンク）を含むフォルダへの書き込みは拒否されました: {0}", dir));
             }
             Directory.CreateDirectory(dir);
             if (IsReparsePoint(dir))
             {
-                throw new IOException($"リパースポイント（リンク）を含むフォルダへの書き込みは拒否されました: {dir}");
+                throw new IOException(L.F("リパースポイント（リンク）を含むフォルダへの書き込みは拒否されました: {0}", dir));
             }
         }
 
         if (IsReparsePoint(fullPath))
         {
-            throw new IOException($"リパースポイント（リンク）への上書きは拒否されました: {fullPath}");
+            throw new IOException(L.F("リパースポイント（リンク）への上書きは拒否されました: {0}", fullPath));
         }
 
         var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(8));
@@ -93,7 +93,7 @@ public static class SafeFileIo
 
             if (IsReparsePoint(fullPath))
             {
-                throw new IOException($"リパースポイント（リンク）への上書きは拒否されました: {fullPath}");
+                throw new IOException(L.F("リパースポイント（リンク）への上書きは拒否されました: {0}", fullPath));
             }
 
             File.Move(tmpPath, fullPath, overwrite: true);
@@ -112,7 +112,7 @@ public static class SafeFileIo
         var info = new FileInfo(path);
         if (info.Length > maxBytes)
         {
-            throw new InvalidDataException($"ファイルサイズが上限（{maxBytes} バイト）を超えています: {path}");
+            throw new InvalidDataException(L.F("ファイルサイズが上限（{0} バイト）を超えています: {1}", maxBytes, path));
         }
         return File.ReadAllText(path);
     }

@@ -11,10 +11,7 @@ public partial class MainWindow
     {
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var resolved = ResolveServerRegion(conn.ServerIp, now);
-        var (effectiveRegion, _) = GeoIpRegionMapper.ApplyPingRegionCorrection(
-            resolved.RegionCode,
-            GamePing.FromMeasured(conn.EstimatedPingMs),
-            _settings.HighPingThresholdMs);
+        var (effectiveRegion, _) = CorrectRegionByPing(resolved, GamePing.FromMeasured(conn.EstimatedPingMs));
         _history.Add(MatchHistoryEntry.FromConnection(conn, effectiveRegion, resolved.IsGlobalAccelerator));
 
         try { _history.Save(_historyPath); } catch { }
@@ -29,14 +26,14 @@ public partial class MainWindow
             var localStart = DateTimeOffset.FromUnixTimeSeconds(entry.StartedUnixSeconds).ToLocalTime();
             var regionText = entry.RegionCode is not null
                 ? _catalog.GetDisplayName(entry.RegionCode)
-                : (entry.IsGlobalAccelerator ? "不明 (Global Accelerator)" : "不明");
+                : (entry.IsGlobalAccelerator ? L.T("不明 (Global Accelerator)") : L.T("不明"));
 
             var checkText = entry.Check switch
             {
-                MatchRegionCheck.Allowed => "指定通り",
-                MatchRegionCheck.OutsideAllowed => "指定外（すり抜け）",
-                MatchRegionCheck.ProtectionOff => "通常モード",
-                _ => "判定不能",
+                MatchRegionCheck.Allowed => L.T("指定通り"),
+                MatchRegionCheck.OutsideAllowed => L.T("指定外（すり抜け）"),
+                MatchRegionCheck.ProtectionOff => L.T("通常モード"),
+                _ => L.T("判定不能"),
             };
 
             _historyRows.Add(new HistoryRowViewModel
@@ -54,11 +51,11 @@ public partial class MainWindow
         if (total > 0)
         {
             var pct = Math.Round((double)allowedCount * 100.0 / total, 1);
-            MatchSummaryText.Text = $"指定リージョン通り率: {allowedCount} / {total} 試合（{pct:0.0}%）";
+            MatchSummaryText.Text = L.F("指定リージョン通り率: {0} / {1} 試合（{2:0.0}%）", allowedCount, total, pct);
         }
         else
         {
-            MatchSummaryText.Text = "指定リージョン通り率: 履歴なし（4分以上の試合が自動記録されます）";
+            MatchSummaryText.Text = L.T("指定リージョン通り率: 履歴なし（4分以上の試合が自動記録されます）");
         }
     }
 
@@ -74,14 +71,14 @@ public partial class MainWindow
         {
             if (!silent)
             {
-                SetFooter("再判定が必要な不明履歴はありませんでした。");
+                SetFooter(L.T("再判定が必要な不明履歴はありませんでした。"));
             }
             return;
         }
 
         if (!silent)
         {
-            SetFooter($"不明だった {targets.Count} 件の履歴を AWS / HTTPS GeoIP で再判定しています...");
+            SetFooter(L.F("不明だった {0} 件の履歴を AWS / HTTPS GeoIP で再判定しています...", targets.Count));
         }
 
         Dictionary<string, AwsIpLookupDto>? awsLookups = null;
@@ -112,8 +109,9 @@ public partial class MainWindow
             awsLookups?.TryGetValue(ip.ToString(), out aws);
 
             var info = await _regionResolver.ResolveAsync(ip, aws?.Region, aws?.IsGlobalAccelerator ?? false);
+            var (regionCode, _) = CorrectRegionByPing(info, GamePing.FromMeasured(entry.EstimatedPingMs));
             if (!string.IsNullOrWhiteSpace(info.RegionCode) &&
-                _history.Replace(entry, entry.WithResolvedRegion(info.RegionCode, info.IsGlobalAccelerator)))
+                _history.Replace(entry, entry.WithResolvedRegion(regionCode ?? info.RegionCode, info.IsGlobalAccelerator)))
             {
                 updated++;
             }
@@ -127,18 +125,18 @@ public partial class MainWindow
 
         if (!silent || updated > 0)
         {
-            SetFooter($"不明履歴の再判定が完了しました（{updated} / {targets.Count} 件を特定）。");
+            SetFooter(L.F("不明履歴の再判定が完了しました（{0} / {1} 件を特定）。", updated, targets.Count));
         }
     }
 
     private void ClearHistory_Click(object sender, RoutedEventArgs e)
     {
-        var result = System.Windows.MessageBox.Show("記録されたマッチ履歴をすべて削除しますか？", "確認", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        var result = System.Windows.MessageBox.Show(L.T("記録されたマッチ履歴をすべて削除しますか？"), L.T("確認"), MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (result != MessageBoxResult.Yes) return;
 
         _history.Matches.Clear();
         _history.Save(_historyPath);
         RefreshHistoryGrid();
-        SetFooter("マッチ履歴をクリアしました。");
+        SetFooter(L.T("マッチ履歴をクリアしました。"));
     }
 }

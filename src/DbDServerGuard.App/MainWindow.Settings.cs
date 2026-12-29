@@ -22,7 +22,7 @@ public partial class MainWindow
             _lobbyOverlay.HideIfNotPreview();
         }
         _settings.Save(_settingsPath);
-        SetFooter("設定を保存しました。");
+        SetFooter(L.T("設定を保存しました。"));
     }
 
     private void HighPingThreshold_LostFocus(object sender, RoutedEventArgs e)
@@ -39,13 +39,13 @@ public partial class MainWindow
                 _isLoadingUi = false;
                 _settings.Save(_settingsPath);
                 UpdatePingCalibrationStatusLabel();
-                SetFooter($"高Ping閾値を手動で {val}ms 以上へ変更しました（自動調整OFF）。");
+                SetFooter(L.F("高Ping閾値を手動で {0}ms 以上へ変更しました（自動調整OFF）。", val));
             }
         }
         else
         {
             HighPingThresholdTextBox.Text = _settings.HighPingThresholdMs.ToString();
-            SetFooter("高Ping閾値は 10〜300 の数値で入力してください。");
+            SetFooter(L.T("高Ping閾値は 10〜300 の数値で入力してください。"));
         }
     }
 
@@ -62,7 +62,7 @@ public partial class MainWindow
         }
         else
         {
-            SetFooter("閾値の自動調整をOFFにしました（手動指定の値が維持されます）。");
+            SetFooter(L.T("閾値の自動調整をOFFにしました（手動指定の値が維持されます）。"));
         }
     }
 
@@ -75,16 +75,16 @@ public partial class MainWindow
     {
         if (!silent)
         {
-            PingCalibrationStatusText.Text = "回線自動計測: 東京・ソウルサーバーへ計測中...";
+            PingCalibrationStatusText.Text = L.T("回線自動計測: %primary%・%backup%サーバーへ計測中...");
         }
 
         try
         {
-            var result = await _pingCalibrator.CalibrateAsync(_settings.HighPingThresholdMs);
-            _settings.MeasuredTokyoPingMs = result.TokyoMs;
-            _settings.MeasuredSeoulPingMs = result.SeoulMs;
+            var result = await _pingCalibrator.CalibrateAsync(L.Regions, _settings.HighPingThresholdMs);
+            _settings.MeasuredPrimaryPingMs = result.PrimaryMs;
+            _settings.MeasuredBackupPingMs = result.BackupMs;
 
-            if (result.TokyoMs.HasValue)
+            if (result.PrimaryMs.HasValue)
             {
                 _settings.HighPingThresholdMs = result.Decision.ThresholdMs;
                 _settings.AutoPingThreshold = true;
@@ -96,38 +96,38 @@ public partial class MainWindow
                 _isLoadingUi = false;
             }
 
-            PingCalibrationStatusText.Text = $"回線自動計測: {result.Decision.Summary}";
+            PingCalibrationStatusText.Text = L.F("回線自動計測: {0}", result.Decision.Summary);
             if (!silent)
             {
-                SetFooter($"回線キャリブレーション完了（{result.Decision.Summary}）");
+                SetFooter(L.F("回線キャリブレーション完了（{0}）", result.Decision.Summary));
             }
         }
         catch (Exception ex)
         {
             if (!silent)
             {
-                PingCalibrationStatusText.Text = $"回線自動計測に失敗: {ex.Message}";
-                SetFooter($"回線キャリブレーション失敗: {ex.Message}");
+                PingCalibrationStatusText.Text = L.F("回線自動計測に失敗: {0}", ex.Message);
+                SetFooter(L.F("回線キャリブレーション失敗: {0}", ex.Message));
             }
         }
     }
 
     private void UpdatePingCalibrationStatusLabel()
     {
-        if (_settings.MeasuredTokyoPingMs.HasValue)
+        if (_settings.MeasuredPrimaryPingMs.HasValue)
         {
-            var seoulText = _settings.MeasuredSeoulPingMs.HasValue
-                ? $"{GamePing.FromMeasured(_settings.MeasuredSeoulPingMs.Value)}ms"
-                : "未計測";
-            var mode = _settings.AutoPingThreshold ? "自動調整ON" : "手動指定";
+            var backupText = _settings.MeasuredBackupPingMs.HasValue
+                ? $"{GamePing.FromMeasured(_settings.MeasuredBackupPingMs.Value)}ms"
+                : L.T("未計測");
+            var mode = _settings.AutoPingThreshold ? L.T("自動調整ON") : L.T("手動指定");
             PingCalibrationStatusText.Text =
-                $"直近の実測: 東京 {GamePing.FromMeasured(_settings.MeasuredTokyoPingMs.Value)}ms / ソウル {seoulText}（現在: {_settings.HighPingThresholdMs}ms 以上・{mode}）";
+                L.F("直近の実測: %primary% {0}ms / %backup% {1}（現在: {2}ms 以上・{3}）", GamePing.FromMeasured(_settings.MeasuredPrimaryPingMs.Value), backupText, _settings.HighPingThresholdMs, mode);
         }
         else
         {
             PingCalibrationStatusText.Text = _settings.AutoPingThreshold
-                ? "回線自動計測: 起動時に東京・ソウルを実測して閾値を自動調整します"
-                : $"手動設定中（現在: {_settings.HighPingThresholdMs}ms 以上）";
+                ? L.T("回線自動計測: 起動時に%primary%・%backup%を実測して閾値を自動調整します")
+                : L.F("手動設定中（現在: {0}ms 以上）", _settings.HighPingThresholdMs);
         }
     }
 
@@ -153,7 +153,7 @@ public partial class MainWindow
         {
             _settings.OverlayPosition = tag;
             _settings.Save(_settingsPath);
-            SetFooter($"オーバーレイの表示位置を「{item.Content}」に変更しました。");
+            SetFooter(L.F("オーバーレイの表示位置を「{0}」に変更しました。", item.Content));
         }
     }
 
@@ -161,7 +161,84 @@ public partial class MainWindow
     {
         HighPingThreshold_LostFocus(sender, e);
         _lobbyOverlay.ShowPreview(_settings.HighPingThresholdMs, _settings.OverlayPosition);
-        SetFooter("ロビーオーバーレイを 5 秒間テスト表示しています。");
+        SetFooter(L.T("ロビーオーバーレイを 5 秒間テスト表示しています。"));
+    }
+
+    /// <summary>画面の文言は起動時に決まるため、言語を変えたら確認のうえ再起動する。</summary>
+    private async void LanguageComboBox_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_isLoadingUi || LanguageComboBox.SelectedItem is not LanguageInfo language || language == L.Current.Language)
+        {
+            return;
+        }
+
+        // 確認は、これから使う言語で読めるようにする
+        MessageBoxResult answer;
+        using (L.UseScope(new LocalizationContext(language, language.DefaultRegions)))
+        {
+            answer = System.Windows.MessageBox.Show(
+                L.T("言語を変えるため、アプリを再起動しますか？\n\n優先する地域が初期設定のままなら、その言語の地域に切り替わります。適用中のサーバー優先設定（hosts）は変わりません。"),
+                "DbDServerGuard",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+        }
+        if (answer != MessageBoxResult.Yes)
+        {
+            _isLoadingUi = true;
+            LanguageComboBox.SelectedItem = L.Current.Language;
+            _isLoadingUi = false;
+            return;
+        }
+
+        await SaveAndRestartAsync(() => _settings.ChangeLanguage(language));
+    }
+
+    /// <summary>優先する地域に関わる表示を、設定の有無と地域の組に合わせる。</summary>
+    private void ApplyRegionPreferenceToUi()
+    {
+        if (!L.Regions.CanIdentifyBackupByPing)
+        {
+            WarnHighPingCheckBox.Content = L.T("推定Pingが閾値以上なら警告を出す（既定ON）");
+        }
+        if (!PresetRegions.IsAvailable)
+        {
+            PresetHeadingText.Text = L.T("優先するサーバーがまだ選ばれていません。");
+            PresetPrimaryButton.Visibility = Visibility.Collapsed;
+            PresetPrimaryBackupButton.Visibility = Visibility.Collapsed;
+            PrimaryQueueBorder.Visibility = Visibility.Collapsed;
+            ChooseRegionsButton.Visibility = Visibility.Visible;
+        }
+    }
+
+    private async void ChooseRegions_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new RegionSetupWindow(_catalog, L.Regions, restartsAfterSave: true) { Owner = this };
+        if (dialog.ShowDialog() == true && dialog.Selection is RegionPreference regions && regions != L.Regions)
+        {
+            await SaveAndRestartAsync(() => _settings.ChangeRegions(regions));
+        }
+    }
+
+    /// <summary>設定を変えて保存し、アプリを起動し直す。画面の文言は作成時に決まるため。</summary>
+    private async Task SaveAndRestartAsync(Action change)
+    {
+        try
+        {
+            change();
+            _settings.Save(_settingsPath);
+            StartReplacementInstance(Environment.ProcessPath
+                ?? throw new InvalidOperationException(L.T("実行中のアプリの場所を確認できませんでした。")));
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show(
+                L.F("アプリを再起動できませんでした。手動で起動し直してください:\n{0}", ex.Message),
+                L.T("エラー"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            return;
+        }
+        await ExplicitExitAsync(isRestart: true);
     }
 
     private async void ThemeCheckBox_Changed(object sender, RoutedEventArgs e)

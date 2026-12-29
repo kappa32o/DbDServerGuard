@@ -1,5 +1,7 @@
 # DbDServerGuard
 
+日本語 | [English](README.en.md) | [한국어](README.ko.md)
+
 Dead by Daylight のマッチング先を日本サーバー（東京: `ap-northeast-1`）中心に制御・監視するための Windows 専用ツールです。
 
 `hosts` ファイルによる GameLift Ping 計測先の制御を基本とし、リアルタイムの接続サーバー監視・ロビー Ping オーバーレイ・海外ロビー警告通知・DbD 終了時の自動解除・セルフチェック診断を備えています。
@@ -15,6 +17,7 @@ Dead by Daylight のマッチング先を日本サーバー（東京: `ap-northe
 - **権限分離による安全な常駐（UAC なし自動起動）**：画面（`DbDServerGuard.exe`）は通常権限のまま動作し、`hosts` 制御と ETW 監視だけを `LocalSystem` の Windows サービス（`DbDServerGuard.Service.exe`）へ分離。ユーザー環境変数経由のプロファイラ注入を構造的に遮断しつつ、PC 再起動後も UAC ダイアログなしでトレイ常駐可能。
 - **DbD 起動時の自動モード確認（既定 ON）**：DbD の起動を検知すると（保護が未有効の場合）自動で最前面に確認画面を表示し、「東京のみ（おすすめ）」「過疎時・安定（東京＋ソウル）」「前回の設定」「有効化しない」を 1 クリックで選択可能。
 - **切り忘れ防止（自動解除・既定 ON）**：DbD の起動を検知したあと、終了を確認したら自動で `hosts` を元に戻す。
+- **日本語・英語・韓国語対応**：「設定・診断」タブで言語を切り替え。韓国語ではソウルが優先サーバー、東京が過疎時の予備になり、待ち時間や Ping の判定も韓国基準に入れ替わる。英語では国を仮定せず、初回に全リージョンの Ping を測って近いサーバーを選ぶ。優先するサーバーはどの言語でも同じタブから変更できる。
 - **外部 `regions.json`＆セルフチェック診断**：リージョン定義を外部 JSON 化し、OS の名前解決が `0.0.0.0` になっているかをボタン 1 つで検証可能。
 
 ## 動作要件（技術要件）
@@ -93,6 +96,7 @@ Get-ChildItem -File | Where-Object { $_.Extension -ne ".pdb" } | Sort-Object Nam
 - [ADR-003: 管理者権限常駐アプリとしてのセキュリティ強化](docs/ADR-003-security-hardening.md)
 - [ADR-004: 権限分離（通常権限 UI ＋ LocalSystem サービス）](docs/ADR-004-privilege-separation.md)
 - [ADR-005: FW 厳格モードの廃止と hosts＋ロビー監視への一本化](docs/ADR-005-hosts-and-overlay-focus.md)
+- [ADR-006: 多言語対応と優先地域の切り替え](docs/ADR-006-localization.md)
 - [脆弱性診断レポート（2026-12-28）](docs/security-review-2026-12-28.md)
 
 ## 設定・履歴・hosts バックアップの保存先
