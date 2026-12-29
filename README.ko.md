@@ -4,6 +4,11 @@
 
 Dead by Daylight에서 한국 서버(서울: `ap-northeast-2`)에 더 쉽게 연결되도록 돕는 Windows용 도구입니다. 로비에서 실제 접속 서버와 핑도 확인할 수 있습니다.
 
+<p align="center">
+  <a href="https://github.com/kappa32o/DbDServerGuard/releases/latest/download/DbDServerGuard-win-x64.zip"><img src="docs/images/download-windows.ko.svg" alt="Windows용 다운로드" width="340"></a><br>
+  <sub>Windows 10 / 11(64비트) · 무료 · 약 100 MB</sub>
+</p>
+
 DbD는 매칭 전에 각 지역 서버(GameLift)까지의 핑을 측정합니다. 이 도구는 `hosts` 파일을 바꿔 선택한 지역만 측정할 수 있게 합니다. 문제가 있을 때는 자가 진단 기능으로 확인할 수 있습니다.
 
 > **주의**: 이 도구는 Behaviour Interactive와 관계없는 비공식 도구입니다. 게임 이용 약관에서 허용되는지는 확인되지 않았으며, 사용에 따른 책임은 사용자에게 있습니다.
@@ -56,7 +61,7 @@ DbD는 매칭 전에 각 지역 서버(GameLift)까지의 핑을 측정합니다
 
 ## 시작하기
 
-1. 배포 폴더의 `DbDServerGuard.exe`를 실행합니다. 코드 서명이 없어 Windows 경고가 나타날 수 있습니다.
+1. [zip을 다운로드](https://github.com/kappa32o/DbDServerGuard/releases/latest/download/DbDServerGuard-win-x64.zip)한 뒤 마우스 오른쪽 버튼으로 눌러 "압축 풀기"를 선택합니다. 압축을 푼 폴더의 `DbDServerGuard.exe`를 실행합니다. 코드 서명이 없어 Windows 경고가 나타날 수 있습니다.
 2. 안내 창에서 "설정하고 시작"을 누르고 UAC를 승인합니다. 관리자 승인은 처음에만 필요합니다.
 3. DbD를 실행한 뒤 접속 모드를 선택합니다.
 

@@ -4,6 +4,11 @@
 
 Dead by Daylight で、東京など好きなサーバーにつながりやすくする Windows 用ツールです。ロビーで実際の接続先と Ping も確認できます。
 
+<p align="center">
+  <a href="https://github.com/kappa32o/DbDServerGuard/releases/latest/download/DbDServerGuard-win-x64.zip"><img src="docs/images/download-windows.svg" alt="Windows 版をダウンロード" width="400"></a><br>
+  <sub>Windows 10 / 11（64bit）・無料・約 100 MB</sub>
+</p>
+
 > [!IMPORTANT]
 > **非公式ツールです。自己責任で使ってください。**
 > Behaviour Interactive とは無関係で、承認もサポートも受けていません。`hosts` で地域を選ぶことについて、公式が許可または禁止しているという記述は見つかっていません。[利用規約](https://deadbydaylight.com/eula)を読んだうえで、使うかどうかを判断してください。
@@ -26,7 +31,7 @@ DbD はマッチングの前に、各地域のサーバーまでの Ping を測�
 
 ## 使い方
 
-1. 展開したフォルダの `DbDServerGuard.exe` を起動します。コード署名がないため、Windows の警告が出ることがあります。
+1. [zip をダウンロード](https://github.com/kappa32o/DbDServerGuard/releases/latest/download/DbDServerGuard-win-x64.zip)し、右クリックして「すべて展開」を選びます。展開したフォルダの `DbDServerGuard.exe` を起動してください。コード署名がないため、Windows の警告が出ることがあります。
 2. 案内画面で「セットアップして開始」を押し、Windows の確認画面（UAC）で「はい」を選びます。管理者の許可が必要なのは、セットアップ、更新、削除のときだけです。
 3. DbD を起動し、表示された画面で接続モードを選びます。
 

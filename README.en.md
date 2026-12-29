@@ -4,6 +4,11 @@
 
 A Windows tool that makes Dead by Daylight more likely to match you on the server regions you choose. It also shows which region you are actually connected to.
 
+<p align="center">
+  <a href="https://github.com/kappa32o/DbDServerGuard/releases/latest/download/DbDServerGuard-win-x64.zip"><img src="docs/images/download-windows.en.svg" alt="Download for Windows" width="360"></a><br>
+  <sub>Windows 10 / 11 (64-bit) · Free · About 100 MB</sub>
+</p>
+
 This is an unofficial tool, not made, endorsed, or supported by Behaviour Interactive. We have not found an official statement that allows or forbids choosing regions through the `hosts` file, so read the [game's EULA](https://deadbydaylight.com/eula) and decide for yourself whether to use it.
 
 ## How it works
@@ -43,7 +48,7 @@ The packaged version includes the .NET runtime.
 
 ## Setup
 
-1. Run `DbDServerGuard.exe` from the distribution folder. Windows may show a warning because the app is not code-signed.
+1. [Download the zip](https://github.com/kappa32o/DbDServerGuard/releases/latest/download/DbDServerGuard-win-x64.zip), right-click it, and select "Extract All". Run `DbDServerGuard.exe` from the extracted folder. Windows may show a warning because the app is not code-signed.
 2. Select "Set up and start", then choose "Yes" on the Windows prompt (UAC).
 
 The service runs as `LocalSystem` because editing `hosts` and monitoring connections need elevated rights. The app window itself runs with normal user rights.
