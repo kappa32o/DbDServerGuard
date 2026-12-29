@@ -40,6 +40,39 @@ public sealed class RegionPingCalibratorService
         return new RegionCalibrationResult(tokyoMs, seoulMs, decision);
     }
 
+    /// <summary>
+    /// 定義にある全リージョンを計測する。計測できなかったリージョンは null で返す。
+    /// 同時に送ると回線の混雑で値がぶれるため、並列数を絞る。
+    /// </summary>
+    public static async Task<IReadOnlyDictionary<string, int?>> MeasureAllAsync(
+        RegionCatalog catalog, CancellationToken cancellationToken = default)
+    {
+        using var gate = new SemaphoreSlim(4);
+        var tasks = catalog.Regions.Select(async region =>
+        {
+            if (NearestRegionSelector.GetBeaconHost(region) is not string host)
+            {
+                return (region.Code, Ms: (int?)null);
+            }
+            await gate.WaitAsync(cancellationToken);
+            try
+            {
+                return (region.Code, Ms: await MeasureHostAsync(host, cancellationToken));
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }).ToList();
+
+        var result = new Dictionary<string, int?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (code, ms) in await Task.WhenAll(tasks))
+        {
+            result[code] = ms;
+        }
+        return result;
+    }
+
     private static async Task<int?> MeasureHostAsync(string hostName, CancellationToken cancellationToken)
     {
         var ip = await ResolveDirectlyAsync(hostName, cancellationToken);
