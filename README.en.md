@@ -72,6 +72,12 @@ To vote, add 👍 to the first post of a request (GitHub account needed). The li
 
 Code changes (pull requests) are not accepted. See [CONTRIBUTING.md](CONTRIBUTING.md#english). Report vulnerabilities [privately](SECURITY.md#english), not in an issue.
 
+## Support the project
+
+DbDServerGuard is free to use. If you find it useful, you can buy me a coffee on [Ko-fi](https://ko-fi.com/KOFI_NAME).
+
+Support is optional. It does not change which features you get or how requests are handled.
+
 ## Building from source
 
 You need Windows and the .NET 10 SDK.
