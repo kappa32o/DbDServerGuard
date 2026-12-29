@@ -337,6 +337,7 @@ DbDServerGuard.Tests.SecurityTests.RunAll(Test);
 DbDServerGuard.Tests.PrivilegeSeparationTests.RunAll(Test, catalog);
 DbDServerGuard.Tests.LocalizationTests.RunAll(Test);
 DbDServerGuard.Tests.UpdateTests.RunAll(Test);
+DbDServerGuard.Tests.FeedbackTests.RunAll(Test);
 DbDServerGuard.Tests.SecurityFixTests.RunAll(Test);
 DbDServerGuard.Tests.TrustedPathTests.RunAll(Test);
 

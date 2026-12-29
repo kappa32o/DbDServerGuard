@@ -42,6 +42,12 @@ Dead by Daylight의 매칭 서버를 한국 서버(서울: `ap-northeast-2`) 중
 - `https://github.com`: 새 버전 확인(시작할 때와 24시간마다, 설정에서 끌 수 있음)과 업데이트 다운로드
 - UDP 53(`1.1.1.1` / `8.8.8.8`), UDP 7770: 시작할 때의 회선 측정
 
+앱의 "의견 보내기"는 브라우저에서 접수 페이지를 엽니다. 앱이 전달하는 것은 앱 버전 번호뿐입니다.
+
+## 의견·오류 보내기
+
+앱 왼쪽 아래의 "의견 보내기"에서 보낼 수 있습니다. GitHub 계정이 있으면 [Issues](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml)에도 쓸 수 있습니다. Issues는 누구나 볼 수 있으므로 IP 주소나 개인 정보는 쓰지 마세요.
+
 ## 시작하기
 
 1. 배포 폴더의 `DbDServerGuard.exe`를 실행합니다.

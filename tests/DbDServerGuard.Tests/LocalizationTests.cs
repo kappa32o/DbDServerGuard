@@ -103,6 +103,7 @@ internal static class LocalizationTests
         {
             var app = new DbDServerGuard.App.App();
             app.InitializeComponent();
+            FeedbackTests.CheckWindow();
             CollectWindowTexts(Korean, korean);
             CollectWindowTexts(EnglishFrankfurt, english);
             CollectWindowTexts(new LocalizationContext(Languages.English, Languages.English.DefaultRegions), unset);
@@ -124,6 +125,7 @@ internal static class LocalizationTests
         var windows = new Window[]
         {
             new HowItWorksWindow(),
+            new FeedbackWindow(),
             new LaunchPromptWindow(new[] { Seoul }, "서울", autoDisableOnGameExit: true),
             new FirstRunStartupWindow(needsServiceSetup: true),
             new FirstRunStartupWindow(needsServiceSetup: false),
