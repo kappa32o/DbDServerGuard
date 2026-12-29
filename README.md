@@ -64,6 +64,7 @@ DbD はマッチングの前に、各地域のサーバーまでの Ping を測�
 | `ip-ranges.amazonaws.com` | 地域の判定に使う AWS の IP 一覧の取得 |
 | `freeipapi.com`、`ipwho.is`、`get.geojs.io` | AWS の一覧で地域が分からないとき、**接続先サーバーの IP アドレスを送って**場所を調べる |
 | `api.deadbyqueue.com` | 稼働状況と待ち時間の取得 |
+| `github.com` | 新しい版の確認（起動時と 24 時間ごと。設定で OFF にできます）と、更新のダウンロード |
 | `1.1.1.1`、`8.8.8.8`（UDP 53）、AWS GameLift（UDP 7770） | Ping の計測 |
 
 ## データの保存先

@@ -1,0 +1,3 @@
+# 更新ファイルの署名を確かめる公開鍵（ECDSA P-256、SubjectPublicKeyInfo の Base64）。1 行に 1 つ。
+# 秘密鍵はリポジトリに入れない。作り方は docs/ADR-007-auto-update.md を参照。
+# 鍵が 1 つもない間、アプリは更新の確認をしない。

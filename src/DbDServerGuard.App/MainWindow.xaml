@@ -25,6 +25,7 @@
           <RowDefinition Height="Auto" />
           <RowDefinition Height="Auto" />
           <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0">
@@ -134,6 +135,20 @@
             <TextBlock x:Name="ServiceUnavailableText" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="12"
                        Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center"
                        Text="{l:Tr 'バックグラウンド機能に接続できません。初回セットアップを行うと、以降は UAC なしで自動誘導とロビー監視を利用できます。'}" />
+          </DockPanel>
+        </Border>
+
+        <!-- 新しい版の案内バナー -->
+        <Border x:Name="UpdateBanner" Grid.Row="4" Visibility="Collapsed" Margin="0,10,0,0" Padding="10,8" CornerRadius="6" BorderThickness="1"
+                Background="{DynamicResource SurfaceElevatedBrush}" BorderBrush="{DynamicResource AccentBrush}">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+              <Button x:Name="InstallUpdateButton" Content="{l:Tr '今すぐ更新（管理者承認）'}" Click="InstallUpdate_Click" Style="{StaticResource PrimaryButtonStyle}" Padding="12,5" FontSize="12" />
+              <Button Content="{l:Tr '変更内容'}" Click="ShowReleaseNotes_Click" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" FontSize="12" Margin="6,0,0,0" />
+              <Button Content="{l:Tr 'あとで'}" Click="DismissUpdate_Click" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" FontSize="12" Margin="6,0,0,0" />
+            </StackPanel>
+            <TextBlock x:Name="UpdateBannerText" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="12"
+                       Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
           </DockPanel>
         </Border>
       </Grid>
@@ -436,6 +451,13 @@
                   <Button Content="{l:Tr 'バックグラウンド機能を削除'}" Click="UninstallService_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4" />
                   <Button Content="{l:Tr 'hosts を初期状態にリセット'}" Click="ResetHosts_Click" Style="{StaticResource DangerButtonStyle}" Margin="0,0,0,4" />
                 </WrapPanel>
+                <StackPanel x:Name="UpdateSettingsPanel" Orientation="Horizontal" Margin="0,8,0,0">
+                  <CheckBox x:Name="CheckForUpdatesCheckBox"
+                            Content="{l:Tr '新しい版がないか GitHub で自動的に確認する（起動時と 24 時間ごと / 既定ON）'}"
+                            Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
+                            Checked="SettingsOption_Changed" Unchecked="SettingsOption_Changed" />
+                  <Button Content="{l:Tr '今すぐ確認'}" Click="CheckForUpdatesNow_Click" Style="{StaticResource SecondaryButtonStyle}" Padding="8,2" FontSize="11" Margin="10,0,0,0" />
+                </StackPanel>
               </StackPanel>
             </Border>
 
@@ -478,7 +500,7 @@
     <DockPanel Grid.Row="2" Margin="0,8,0,0">
       <TextBlock x:Name="FooterMessageText" Text="{l:Tr '準備完了（×ボタンでタスクトレイに常駐します）'}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-        <TextBlock Text="DbDServerGuard v1.1.0" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+        <TextBlock x:Name="AppVersionText" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
         <Button Content="{l:Tr 'アプリを完全終了'}" Click="ExplicitExitButton_Click" Padding="10,4" FontSize="11.5" Style="{StaticResource SecondaryButtonStyle}" />
       </StackPanel>
     </DockPanel>

@@ -57,6 +57,12 @@ try
             return ReportSuccess("サービスの配置と登録が完了しました。", ServiceInstaller.Install(sourceDir));
         }
 
+        case "--install-update":
+        {
+            // 入れ替えは新しい版のサービス EXE が行うため、その終了コードをそのまま返す
+            return UpdateInstaller.Run(args.Length < 2 ? null : args[1]);
+        }
+
         case "--uninstall":
         {
             return ReportSuccess("サービスの停止と削除が完了しました。", ServiceInstaller.Uninstall());

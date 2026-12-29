@@ -10,5 +10,10 @@
   <ItemGroup>
     <EmbeddedResource Include="..\..\data\regions.json" LogicalName="regions.json" />
     <EmbeddedResource Include="Localization\*.json" LogicalName="lang.%(Filename).json" />
+    <EmbeddedResource Include="Updates\update-public-keys.txt" LogicalName="update-public-keys.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DbDServerGuard.Tests" />
   </ItemGroup>
 </Project>

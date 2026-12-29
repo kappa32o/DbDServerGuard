@@ -225,6 +225,13 @@ public sealed class ServiceIpcClient
         return RunElevatedServiceCommandAsync(svcExe, $"--install --source \"{source}\"");
     }
 
+    /// <summary>
+    /// 都度 UAC: ダウンロード済みの更新を検証して入れ替える。
+    /// 利用者が書き換えられる場所の EXE を昇格させないよう、必ず Program Files に配置済みの EXE に検証させる。
+    /// </summary>
+    public static Task<string?> RunElevatedUpdateAsync(string packageDirectory) =>
+        RunElevatedServiceCommandAsync(InstalledServiceExecutable, $"--install-update \"{Path.GetFullPath(packageDirectory)}\"");
+
     /// <summary>都度 UAC: 保護解除と Windows サービスの停止・削除を行う。</summary>
     public static Task<string?> RunElevatedUninstallAsync()
     {

@@ -25,7 +25,7 @@ internal static class LocalizationTests
     private static readonly HashSet<string> NotShownToUsers = new(StringComparer.Ordinal)
     {
         "HostsBlockEngine.cs", "StartupTaskXmlBuilder.cs", "Languages.cs", "L.cs",
-        "Program.cs", "ServiceRuntime.cs", "ServiceInstaller.cs", "ProtectedDataDirectory.cs", "ProtectedLocationChecker.cs",
+        "Program.cs", "ServiceRuntime.cs", "ServiceInstaller.cs", "UpdateInstaller.cs", "AppFileSwap.cs", "ProtectedDataDirectory.cs", "ProtectedLocationChecker.cs",
     };
 
     private static readonly Regex Japanese = new(@"[\u3041-\u30FA\u4E00-\u9FFF]");

@@ -104,7 +104,11 @@ public partial class MainWindow : Window
         _tickTimer.Start();
 
         _dbqTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(3) };
-        _dbqTimer.Tick += async (_, _) => await RefreshExternalDataAsync();
+        _dbqTimer.Tick += async (_, _) =>
+        {
+            await RefreshExternalDataAsync();
+            await CheckForUpdatesIfDueAsync();
+        };
         _dbqTimer.Start();
 
         if (startMinimized)
@@ -132,6 +136,8 @@ public partial class MainWindow : Window
             {
                 await HandleFirstRunPromptAsync();
             }
+            DeleteFinishedDownloads();
+            await CheckForUpdatesIfDueAsync();
             await RefreshExternalDataAsync();
             if (_serviceConnected)
             {
@@ -204,6 +210,7 @@ public partial class MainWindow : Window
             ShowLobbyOverlayCheckBox.IsChecked = _settings.ShowLobbyOverlay;
             SelectOverlayPositionCombo(_settings.OverlayPosition);
             DarkThemeCheckBox.IsChecked = _settings.DarkTheme;
+            InitUpdateUi();
             ApplyRegionPreferenceToUi();
             LanguageComboBox.ItemsSource = Languages.All;
             LanguageComboBox.SelectedItem = L.Current.Language;

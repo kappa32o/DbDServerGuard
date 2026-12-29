@@ -92,6 +92,9 @@ internal static class SetupAndRetryTests
         var actual = $"{info.FileMajorPart}.{info.FileMinorPart}.{info.FileBuildPart}-svc{info.FilePrivatePart}";
         Check(actual == IpcConstants.ServiceVersion,
             $"csproj の FileVersion（{actual}）と ServiceVersion（{IpcConstants.ServiceVersion}）が食い違っている");
+        var app = typeof(ServiceIpcClient).Assembly.GetName().Version!;
+        Check(new Version(app.Major, app.Minor, app.Build) == UpdateClient.CurrentVersion,
+            $"画面の版（{app}）と ServiceVersion が食い違っている");
     }
 
     private static void LegacyRulesAreCleanedAgainAfterStop()
