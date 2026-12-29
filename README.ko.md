@@ -48,7 +48,11 @@ Dead by Daylight의 매칭 서버를 한국 서버(서울: `ap-northeast-2`) 중
 
 앱 왼쪽 아래의 "의견 보내기"에서 보낼 수 있습니다. GitHub 계정이 있으면 [Issues](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml)에도 쓸 수 있습니다. Issues는 누구나 볼 수 있으므로 IP 주소나 개인 정보는 쓰지 마세요.
 
-받은 의견은 이름과 연락처를 빼고 요약하여 [의견 목록](https://github.com/kappa32o/DbDServerGuard/issues?q=is%3Aissue)에 공개합니다. 라벨(접수, 검토 중, 진행 중, 완료, 보류)로 현재 상태를 알 수 있습니다.
+받은 의견은 이름과 연락처를 빼고 요약하여 [의견 목록](https://github.com/kappa32o/DbDServerGuard/issues?q=is%3Aissue%20sort%3Areactions-%2B1-desc)에 공개합니다. 라벨(접수, 검토 중, 진행 중, 완료, 보류)로 현재 상태를 알 수 있습니다.
+
+원하는 의견의 첫 글에 👍를 눌러 투표할 수 있습니다(GitHub 계정 필요). 목록은 👍가 많은 순서로 정렬됩니다. 반영된 의견은 [변경 기록](CHANGELOG.md)(일본어)에 적습니다.
+
+코드 변경(풀 리퀘스트)은 받지 않습니다. 자세한 내용은 [의견 안내](CONTRIBUTING.md#한국어)를 봐 주세요. 취약점은 공개된 곳에 쓰지 말고 [이 방법](SECURITY.md#한국어)으로 알려 주세요.
 
 ## 시작하기
 
@@ -72,3 +76,7 @@ dotnet run --project tests\DbDServerGuard.Tests\DbDServerGuard.Tests.csproj -c R
 ```
 
 설계 문서는 [docs](docs/)에 있습니다(일본어).
+
+## 이용 조건
+
+앱은 무료로 사용할 수 있습니다. 소스 코드의 저작권은 kappa32o에게 있으며, 수정과 재배포는 허용하지 않습니다(GitHub 서비스 약관에서 허용하는 범위는 제외).
