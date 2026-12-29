@@ -65,7 +65,11 @@ The service runs as `LocalSystem` because editing `hosts` and monitoring connect
 
 Select "Send feedback" at the bottom left of the app. If you have a GitHub account, you can also [open an issue](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml). Issues are public, so leave out IP addresses and personal information.
 
-Requests are summarized without names or contact details and published in the [request list](https://github.com/kappa32o/DbDServerGuard/issues?q=is%3Aissue). Labels show the status: Received, Considering, In progress, Done, or Not planned.
+Requests are summarized without names or contact details and published in the [request list](https://github.com/kappa32o/DbDServerGuard/issues?q=is%3Aissue%20sort%3Areactions-%2B1-desc). Labels show the status: Received, Considering, In progress, Done, or Not planned.
+
+To vote, add 👍 to the first post of a request (GitHub account needed). The list is sorted by 👍. Completed requests appear in the [changelog](CHANGELOG.md) (Japanese).
+
+Code changes (pull requests) are not accepted. See [CONTRIBUTING.md](CONTRIBUTING.md#english). Report vulnerabilities [privately](SECURITY.md#english), not in an issue.
 
 ## Building from source
 
@@ -75,3 +79,7 @@ You need Windows and the .NET 10 SDK.
 dotnet build DbDServerGuard.sln -c Release
 dotnet run --project tests/DbDServerGuard.Tests -c Release
 ```
+
+## Terms of use
+
+The app is free to use. kappa32o holds the copyright to the source code. Modifying or redistributing it is not permitted, except as allowed by the GitHub Terms of Service.
