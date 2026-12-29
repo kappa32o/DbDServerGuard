@@ -162,7 +162,10 @@ internal static class LocalizationTests
 
     private static void ChangingLanguageSwapsOnlyDefaults() => WithTempFile(path =>
     {
-        var settings = new AppSettings { MeasuredPrimaryPingMs = 11, HighPingThresholdMs = 50 };
+        // 初回起動と同じく、設定ファイルがない状態から始める
+        var settings = AppSettings.Load(path);
+        settings.MeasuredPrimaryPingMs = 11;
+        settings.HighPingThresholdMs = 50;
         settings.ChangeLanguage(Languages.Korean);
         settings.Save(path);
         settings = AppSettings.Load(path);
