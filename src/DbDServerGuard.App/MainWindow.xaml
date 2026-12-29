@@ -394,7 +394,7 @@
                 </StackPanel>
                 <TextBlock x:Name="PingCalibrationStatusText"
                            Text="{l:Tr '回線自動計測: 未計測（起動時に自動計測します）'}"
-                           Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" Margin="44,0,0,8" />
+                           Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="44,0,0,8" />
 
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4" VerticalAlignment="Center">
                   <CheckBox x:Name="ShowLobbyOverlayCheckBox"
