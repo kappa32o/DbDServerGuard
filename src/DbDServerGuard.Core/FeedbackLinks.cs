@@ -18,6 +18,9 @@ public static class FeedbackLinks
     private const string GitHubUrlTemplate =
         "https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml&version=" + VersionToken;
 
+    /// <summary>受け付けた要望の公開一覧。対応済みと見送りも含める。</summary>
+    public static Uri List { get; } = new("https://github.com/kappa32o/DbDServerGuard/issues?q=is%3Aissue");
+
     public static Uri? Form(Version? appVersion) => Build(FormUrlTemplate, appVersion);
 
     public static Uri GitHub(Version? appVersion) => Build(GitHubUrlTemplate, appVersion)!;
