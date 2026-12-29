@@ -66,6 +66,8 @@ The service runs as `LocalSystem` because editing `hosts` and monitoring connect
 
 Select "Send feedback" at the bottom left of the app. If you have a GitHub account, you can also [open an issue](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml). Issues are public, so leave out IP addresses and personal information.
 
+Requests are summarized without names or contact details and published in the [request list](https://github.com/kappa32o/DbDServerGuard/issues?q=is%3Aissue). Labels show the status: Received, Considering, In progress, Done, or Not planned.
+
 ## Building from source
 
 You need Windows and the .NET 10 SDK.
