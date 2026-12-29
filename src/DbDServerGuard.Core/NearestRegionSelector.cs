@@ -45,28 +45,4 @@ public static class NearestRegionSelector
             .ToList();
         return new NearestRegions(ranked[0], ranked.Count > 1 ? ranked[1] : null, ranked, unmeasured);
     }
-
-    /// <summary>
-    /// 許可したリージョンのうち一番遠いものを基準にした高 Ping 警告の閾値（ゲーム上の Ping）。
-    /// 予備リージョンも許可しているときに、そこへの正常な接続を警告しないため。
-    /// 許可したリージョンに未計測のものがあれば判断できないので null を返す。
-    /// </summary>
-    public static int? HighPingThreshold(
-        IReadOnlyCollection<string> allowedCodes,
-        IReadOnlyDictionary<string, int?> measuredMsByCode)
-    {
-        const int marginMs = 10;
-        var farthest = 0;
-        foreach (var code in allowedCodes)
-        {
-            if (!measuredMsByCode.TryGetValue(code, out var ms) || ms is not > 0)
-            {
-                return null;
-            }
-            farthest = Math.Max(farthest, ms.Value);
-        }
-        return allowedCodes.Count == 0
-            ? null
-            : Math.Max(PingThresholdCalibrator.BaseThresholdMs, GamePing.FromMeasured(farthest) + marginMs);
-    }
 }

@@ -12,7 +12,7 @@ public partial class MainWindow
     {
         var selected = _settings.SelectedRegions.ToHashSet(StringComparer.OrdinalIgnoreCase);
         _regionItems.Clear();
-        foreach (var region in _catalog.Regions)
+        foreach (var region in _catalog.Regions.OrderBy(r => L.Regions.IsPrimary(r.Code) ? 0 : 1))
         {
             var vm = new RegionItemViewModel(region)
             {
@@ -27,17 +27,17 @@ public partial class MainWindow
     {
         if (_regionOnlineStatus is null || !_regionOnlineStatus.OnlineByRegion.TryGetValue(vm.Code, out var online))
         {
-            vm.OnlineBadge = "確認中";
+            vm.OnlineBadge = L.T("確認中");
             vm.OnlineColor = (System.Windows.Media.Brush)FindResource("TextSecondaryBrush");
         }
         else if (online)
         {
-            vm.OnlineBadge = "● 稼働中";
+            vm.OnlineBadge = L.T("● 稼働中");
             vm.OnlineColor = (System.Windows.Media.Brush)FindResource("SuccessBrush");
         }
         else
         {
-            vm.OnlineBadge = "● 停止中";
+            vm.OnlineBadge = L.T("● 停止中");
             vm.OnlineColor = (System.Windows.Media.Brush)FindResource("DangerBrush");
         }
     }
@@ -47,8 +47,10 @@ public partial class MainWindow
         try
         {
             var statusTask = _dbqClient.FetchRegionStatusAsync();
-            var tokyoQueueTask = _dbqClient.FetchQueueTimeAsync("ap-northeast-1");
-            await Task.WhenAll(statusTask, tokyoQueueTask);
+            var primaryQueueTask = L.Regions.Primary is string primary
+                ? _dbqClient.FetchQueueTimeAsync(primary)
+                : Task.FromResult<QueueEstimate?>(null);
+            await Task.WhenAll(statusTask, primaryQueueTask);
 
             _regionOnlineStatus = statusTask.Result;
             foreach (var item in _regionItems)
@@ -59,27 +61,27 @@ public partial class MainWindow
             if (_regionOnlineStatus?.UpdatedUnixSeconds is long ts)
             {
                 var local = DateTimeOffset.FromUnixTimeSeconds(ts).ToLocalTime();
-                DbqUpdatedText.Text = $"稼働情報更新: {local:HH:mm}";
+                DbqUpdatedText.Text = L.F("稼働情報更新: {0:HH:mm}", local);
             }
 
-            if (tokyoQueueTask.Result is QueueEstimate q)
+            if (primaryQueueTask.Result is QueueEstimate q)
             {
-                TokyoQueueText.Text = $"キラー: {DeadByQueueClient.FormatSecondsJa(q.KillerSeconds)}  /  サバイバー: {DeadByQueueClient.FormatSecondsJa(q.SurvivorSeconds)}";
+                PrimaryQueueText.Text = L.F("キラー: {0}  /  サバイバー: {1}", DeadByQueueClient.FormatSecondsJa(q.KillerSeconds), DeadByQueueClient.FormatSecondsJa(q.SurvivorSeconds));
             }
             else
             {
-                TokyoQueueText.Text = "キラー: 取得失敗  /  サバイバー: 取得失敗";
+                PrimaryQueueText.Text = L.T("キラー: 取得失敗  /  サバイバー: 取得失敗");
             }
         }
         catch
         {
-            TokyoQueueText.Text = "Dead by Queue へ接続できませんでした";
+            PrimaryQueueText.Text = L.T("Dead by Queue へ接続できませんでした");
         }
     }
 
     private async void RefreshQueue_Click(object sender, RoutedEventArgs e)
     {
-        TokyoQueueText.Text = "更新中...";
+        PrimaryQueueText.Text = L.T("更新中...");
         await RefreshExternalDataAsync();
     }
 
@@ -111,7 +113,7 @@ public partial class MainWindow
             _catalog = editor.SavedCatalog;
             RebuildRegionItems();
             await RefreshObservedStatusAsync();
-            SetFooter($"regions.json を保存して再読み込みしました（{_catalog.Regions.Count}リージョン）。");
+            SetFooter(L.F("regions.json を保存して再読み込みしました（{0}リージョン）。", _catalog.Regions.Count));
         }
     }
 
@@ -122,11 +124,11 @@ public partial class MainWindow
             _catalog = RegionCatalog.LoadFromFile(_regionsJsonPath);
             RebuildRegionItems();
             await RefreshObservedStatusAsync();
-            SetFooter($"regions.json を再読み込みしました（{_catalog.Regions.Count}リージョン）。");
+            SetFooter(L.F("regions.json を再読み込みしました（{0}リージョン）。", _catalog.Regions.Count));
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show($"regions.json の読み込みに失敗しました:\n{ex.Message}", "エラー", MessageBoxButton.OK, MessageBoxImage.Error);
+            System.Windows.MessageBox.Show(L.F("regions.json の読み込みに失敗しました:\n{0}", ex.Message), L.T("エラー"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 }

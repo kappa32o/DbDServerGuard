@@ -264,6 +264,8 @@ scripts/publish.ps1, install.ps1, uninstall.ps1  配布ビルド、サービス�
 | クラス | 役割 |
 |---|---|
 | `RegionCatalog` | `regions.json` の読み込み、ホスト名・コード検証、表示名 |
+| `L`、`LocalizationContext`、`Languages` | 文言の翻訳と地域名の差し込み（[ADR-006](ADR-006-localization.md)） |
+| `RegionPreference` | 優先リージョンと予備リージョンの組 |
 | `BlockPlan`、`ProtectionEvaluator` | 許可リージョン計画と hosts 状態からの保護判定 |
 | `ApplyNotification` | 適用結果に応じた通知文 |
 | `HostsBlockEngine` | 管理ブロックの作成（ホスト名再検証付き）、読み取り、差し替え |
@@ -271,7 +273,7 @@ scripts/publish.ps1, install.ps1, uninstall.ps1  配布ビルド、サービス�
 | `NetworkDashboardBuilder` | 3 ノード簡易 NW ダッシュボードの状態・配色生成 |
 | `UdpPacketParser`、`EtwUdpPayloadParser` | Raw IPv4 UDP / ETW ペイロードの解析とパブリック IPv4・ゲームポート判定 |
 | `HandshakeRttEstimator` | UDP 送受信ペアリングによるハンドシェイク RTT 中央値推定 |
-| `PingThresholdCalibrator` | 東京・ソウル実測値からの最適閾値算出、DNS A クエリ生成と応答解析 |
+| `PingThresholdCalibrator` | 優先・予備リージョンの実測値からの最適閾値算出、DNS A クエリ生成と応答解析 |
 | `MatchTracker`、`LiveServerConnection` | 接続の開始、ロビー判定、継続、終了の追跡 |
 | `MatchHistoryStore`、`MatchHistoryEntry` | 履歴の保存、合否、集計 |
 | `GameLifecycleTracker` | DbD の起動と終了の判定 |
@@ -315,7 +317,10 @@ MainWindow（通常権限 UI）
 
 | 項目 | 型 | 既定値 | 内容 |
 |---|---|---|---|
-| `SelectedRegions` | 文字列の配列 | `["ap-northeast-1"]` | 許可リージョン |
+| `Language` | 文字列 | Windows の表示言語 | 画面の言語（`ja` / `ko`）。項目がない旧版の設定は `ja` として読む |
+| `PrimaryRegion` | 文字列または null | 言語による | 優先リージョン（日本語は東京、韓国語はソウル） |
+| `BackupRegion` | 文字列または null | 言語による | 過疎時に足す予備のリージョン（日本語はソウル、韓国語は東京） |
+| `SelectedRegions` | 文字列の配列 | 優先リージョンのみ | 許可リージョン |
 | `StartupPromptShown` | 真偽 | `false` | 自動起動の初回確認が済んだか |
 | `PromptOnGameLaunch` | 真偽 | `true` | DbD 起動時に接続モードを尋ねるか |
 | `AutoDisableOnGameExit` | 真偽 | `true` | DbD 終了時に解除するか |
@@ -323,12 +328,12 @@ MainWindow（通常権限 UI）
 | `WarnOnForeignLobby` | 真偽 | `true` | 指定外への接続を通知するか |
 | `WarnSoundEnabled` | 真偽 | `true` | 通知時に音を鳴らすか |
 | `WarnOnUnknownRegion` | 真偽 | `false` | 特定できない接続も通知するか |
-| `WarnOnHighPing` | 真偽 | `true` | 閾値以上の高 Ping を韓国補正・警告するか |
-| `AutoPingThreshold` | 真偽 | `true` | 起動時に東京・ソウルを実測して閾値を自動調整するか |
-| `HighPingThresholdMs` | 整数 | `35` | 高 Ping 警告・韓国補正の閾値（ゲーム上の Ping、ms 以上） |
+| `WarnOnHighPing` | 真偽 | `true` | 閾値以上の高 Ping を予備リージョンへ補正・警告するか |
+| `AutoPingThreshold` | 真偽 | `true` | 起動時に優先・予備リージョンを実測して閾値を自動調整するか |
+| `HighPingThresholdMs` | 整数 | `35` | 高 Ping 警告・予備リージョン補正の閾値（ゲーム上の Ping、ms 以上） |
 | `PingThresholdVersion` | 整数 | `1` | 閾値の基準の版。`0`（項目なし）は計測値基準の旧設定で、読み込み時に換算する |
-| `MeasuredTokyoPingMs` | 整数または null | `null` | 直近の東京基準 Ping 実測値 |
-| `MeasuredSeoulPingMs` | 整数または null | `null` | 直近のソウル基準 Ping 実測値 |
+| `MeasuredPrimaryPingMs` | 整数または null | `null` | 直近の優先リージョンの Ping 実測値 |
+| `MeasuredBackupPingMs` | 整数または null | `null` | 直近の予備リージョンの Ping 実測値 |
 | `ShowLobbyOverlay` | 真偽 | `true` | ロビー中に透過 Ping オーバーレイを表示するか |
 | `OverlayPosition` | 文字列 | `"TopRight"` | オーバーレイ表示位置（`TopRight` / `TopLeft` / `BottomRight` / `BottomLeft`） |
 | `DarkTheme` | 真偽 | `true` | ダークテーマ |

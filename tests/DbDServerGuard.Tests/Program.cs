@@ -335,6 +335,7 @@ DbDServerGuard.Tests.RegressionTests.RunAll(Test, catalog);
 DbDServerGuard.Tests.NearestRegionTests.RunAll(Test, catalog);
 DbDServerGuard.Tests.SecurityTests.RunAll(Test);
 DbDServerGuard.Tests.PrivilegeSeparationTests.RunAll(Test, catalog);
+DbDServerGuard.Tests.LocalizationTests.RunAll(Test);
 
 Test("HandshakeRttEstimator: ハンドシェイク往復から中央値RTTを算出し重複受信を除外", () =>
 {
@@ -468,17 +469,17 @@ Test("PingThresholdCalibrator: 高速回線・遅い家・九州逆転・DNS A�
     foreach (var (tokyo, seoul) in new[] { (8, 33), (17, 35), (20, 40) })
     {
         var fast = PingThresholdCalibrator.Calculate(tokyo, seoul);
-        Assert(fast.CanDistinguishKorea && fast.ThresholdMs == 35, $"東京{tokyo}ms/ソウル{seoul}msの閾値が不正: {fast.ThresholdMs}");
+        Assert(fast.CanDistinguishBackup && fast.ThresholdMs == 35, $"東京{tokyo}ms/ソウル{seoul}msの閾値が不正: {fast.ThresholdMs}");
     }
 
     // 遅い回線は、東京が 20ms を超えた分だけ基準に上乗せする（東京38ms -> 35+18=53ms）
     var slow = PingThresholdCalibrator.Calculate(38, 64);
-    Assert(slow.CanDistinguishKorea && slow.ThresholdMs == 53, $"遅い回線の閾値が不正: {slow.ThresholdMs}");
+    Assert(slow.CanDistinguishBackup && slow.ThresholdMs == 53, $"遅い回線の閾値が不正: {slow.ThresholdMs}");
     Assert(PingThresholdCalibrator.Calculate(21, null).ThresholdMs == 36, "ソウル未計測時に上乗せされない");
 
     // 九州などソウルの方が近い特殊な家（東京28ms / ソウル22ms）-> 判別不可と分かること
     var inverted = PingThresholdCalibrator.Calculate(28, 22);
-    Assert(!inverted.CanDistinguishKorea && inverted.ThresholdMs == 43, $"逆転回線の安全閾値が不正: {inverted.ThresholdMs}");
+    Assert(!inverted.CanDistinguishBackup && inverted.ThresholdMs == 43, $"逆転回線の安全閾値が不正: {inverted.ThresholdMs}");
 
     // オフライン（計測不可）-> フォールバック値を維持
     var offline = PingThresholdCalibrator.Calculate(null, null, fallbackThresholdMs: 30);

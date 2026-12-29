@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows;
+using DbDServerGuard.Core;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -61,7 +62,7 @@ public partial class LobbyOverlayWindow : Window
         {
             return;
         }
-        ApplyContent(pingMs, regionLabel, subHint, severity, "ロビー", position);
+        ApplyContent(pingMs, regionLabel, subHint, severity, L.T("ロビー"), position);
         if (!IsVisible)
         {
             Show();
@@ -75,10 +76,14 @@ public partial class LobbyOverlayWindow : Window
         _isPreviewActive = true;
         ApplyContent(
             pingMs: Math.Max(thresholdMs + 10, 35),
-            regionLabel: "ソウル (ap-northeast-2) [Ping補正テスト]",
-            subHint: $"高Ping警告（閾値 {thresholdMs}ms 以上・韓国/海外鯖の可能性）",
+            regionLabel: L.Regions.CanIdentifyBackupByPing
+                ? L.F("%backup% ({0}) [Ping補正テスト]", L.Regions.Backup)
+                : L.F("{0} [テスト]", L.Regions.Primary ?? "Ping"),
+            subHint: L.Regions.CanIdentifyBackupByPing
+                ? L.F("高Ping警告（閾値 {0}ms 以上・%backupCountry%/海外鯖の可能性）", thresholdMs)
+                : L.F("高Ping（{0}ms以上）", thresholdMs),
             severity: OverlaySeverity.Danger,
-            tag: "テスト 5秒",
+            tag: L.T("テスト 5秒"),
             position: position);
         if (!IsVisible)
         {
@@ -108,7 +113,7 @@ public partial class LobbyOverlayWindow : Window
         string tag,
         string position)
     {
-        PingText.Text = pingMs.HasValue ? $"{pingMs.Value} ms" : "Ping 計測中...";
+        PingText.Text = pingMs.HasValue ? $"{pingMs.Value} ms" : L.T("Ping 計測中...");
         TagText.Text = tag;
         RegionText.Text = regionLabel;
 

@@ -36,13 +36,31 @@ internal static class NearestRegionTests
         test("NearestRegion: 全滅なら推測せず null", () =>
             Assert(NearestRegionSelector.Select(new Dictionary<string, int?> { ["eu-west-1"] = null }) is null, "null であること"));
 
-        test("NearestRegion: 閾値は許可した一番遠い地域を基準にする", () =>
+        test("高 Ping 警告: 地域ごとの正常な Ping を基準にする", () =>
         {
-            var ms = new Dictionary<string, int?> { ["ap-southeast-2"] = 15, ["ap-southeast-1"] = 95, ["us-west-2"] = null };
-            Assert(NearestRegionSelector.HighPingThreshold(new[] { "ap-southeast-2" }, ms) == 35, "近い地域だけなら基準値");
-            Assert(NearestRegionSelector.HighPingThreshold(new[] { "ap-southeast-2", "ap-southeast-1" }, ms) == 110, "予備への正常な接続を警告しない");
-            Assert(NearestRegionSelector.HighPingThreshold(new[] { "us-west-2" }, ms) is null, "未計測なら判断しない");
-            Assert(NearestRegionSelector.HighPingThreshold(Array.Empty<string>(), ms) is null, "許可なしなら判断しない");
+            var regions = new RegionPreference("ap-southeast-2", "ap-southeast-1");
+            var s = new AppSettings { HighPingThresholdMs = 35, MeasuredPrimaryPingMs = 15, MeasuredBackupPingMs = 95 };
+            Assert(HighPingPolicy.ThresholdFor("ap-southeast-2", regions, s) == 35, "優先地域は基準の閾値");
+            Assert(HighPingPolicy.ThresholdFor("ap-southeast-1", regions, s) == 110, "遠い予備への正常な接続を警告しない");
+            Assert(HighPingPolicy.ThresholdFor("us-west-2", regions, s) is null, "正常な Ping を知らない地域では判断しない");
+
+            s.MeasuredPrimaryPingMs = null;
+            Assert(HighPingPolicy.ThresholdFor(null, regions, s) is null, "未計測なのに既定値で警告した");
+            s.AutoPingThreshold = false;
+            Assert(HighPingPolicy.ThresholdFor("us-west-2", regions, s) == 35, "手動の閾値が使われない");
+            Assert(HighPingPolicy.ThresholdFor("ap-east-1", RegionPreference.JapanFirst, new AppSettings()) == 35, "日本優先の動きが変わった");
+        });
+
+        test("閾値の計算: 一番近い地域が遠い場所でも、正常な接続を警告しない", () =>
+        {
+            Assert(PingThresholdCalibrator.Calculate(240, 260).ThresholdMs == 255, "上限に張り付いた");
+            Assert(PingThresholdCalibrator.Calculate(150, null).ThresholdMs == 165, "通常の計算が変わった");
+        });
+
+        test("GeoIP: 欧米に住む利用者の近い自国サーバーを誤判定として捨てない", () =>
+        {
+            Assert(!GeoIpRegionMapper.IsLikelyWhoisHqArtifact("Germany / Frankfurt", 12, isNearJapanOrKorea: false), "近いドイツを捨てた");
+            Assert(GeoIpRegionMapper.IsLikelyWhoisHqArtifact("Germany / Frankfurt", 12), "日本からの判定が変わった");
         });
 
         test("NearestRegion: 同梱の全リージョンに計測先がある", () =>

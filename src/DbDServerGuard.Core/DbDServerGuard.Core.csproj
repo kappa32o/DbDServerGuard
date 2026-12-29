@@ -9,5 +9,6 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\..\data\regions.json" LogicalName="regions.json" />
+    <EmbeddedResource Include="Localization\*.json" LogicalName="lang.%(Filename).json" />
   </ItemGroup>
 </Project>

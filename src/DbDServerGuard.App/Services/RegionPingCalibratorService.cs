@@ -8,18 +8,16 @@ using DbDServerGuard.Core;
 namespace DbDServerGuard.App.Services;
 
 public sealed record RegionCalibrationResult(
-    int? TokyoMs,
-    int? SeoulMs,
+    int? PrimaryMs,
+    int? BackupMs,
     CalibrationDecision Decision);
 
 /// <summary>
 /// hosts ブロックをバイパスして直接 DNS サーバー（1.1.1.1 / 8.8.8.8）から
-/// 東京・ソウルの GameLift Ping Beacon IP を引き、UDP 7770 で 3 回実測して最適閾値を算出する。
+/// 優先・予備リージョンの GameLift Ping Beacon IP を引き、UDP 7770 で 3 回実測して最適閾値を算出する。
 /// </summary>
 public sealed class RegionPingCalibratorService
 {
-    private const string TokyoBeaconHost = "gamelift-ping.ap-northeast-1.api.aws";
-    private const string SeoulBeaconHost = "gamelift-ping.ap-northeast-2.api.aws";
     private const int BeaconPort = 7770;
 
     private static readonly IPAddress[] DirectDnsServers =
@@ -28,16 +26,19 @@ public sealed class RegionPingCalibratorService
         IPAddress.Parse("8.8.8.8"),
     };
 
-    public async Task<RegionCalibrationResult> CalibrateAsync(int fallbackThresholdMs, CancellationToken cancellationToken = default)
+    public async Task<RegionCalibrationResult> CalibrateAsync(
+        RegionPreference regions,
+        int fallbackThresholdMs,
+        CancellationToken cancellationToken = default)
     {
-        var tokyoTask = MeasureHostAsync(TokyoBeaconHost, cancellationToken);
-        var seoulTask = MeasureHostAsync(SeoulBeaconHost, cancellationToken);
-        await Task.WhenAll(tokyoTask, seoulTask);
+        var primaryTask = MeasureRegionAsync(regions.Primary, cancellationToken);
+        var backupTask = MeasureRegionAsync(regions.Backup, cancellationToken);
+        await Task.WhenAll(primaryTask, backupTask);
 
-        var tokyoMs = tokyoTask.Result;
-        var seoulMs = seoulTask.Result;
-        var decision = PingThresholdCalibrator.Calculate(tokyoMs, seoulMs, fallbackThresholdMs);
-        return new RegionCalibrationResult(tokyoMs, seoulMs, decision);
+        var primaryMs = primaryTask.Result;
+        var backupMs = backupTask.Result;
+        var decision = PingThresholdCalibrator.Calculate(primaryMs, backupMs, fallbackThresholdMs);
+        return new RegionCalibrationResult(primaryMs, backupMs, decision);
     }
 
     /// <summary>
@@ -72,6 +73,11 @@ public sealed class RegionPingCalibratorService
         }
         return result;
     }
+
+    private static Task<int?> MeasureRegionAsync(string? regionCode, CancellationToken cancellationToken) =>
+        regionCode is null
+            ? Task.FromResult<int?>(null)
+            : MeasureHostAsync($"gamelift-ping.{regionCode}.api.aws", cancellationToken);
 
     private static async Task<int?> MeasureHostAsync(string hostName, CancellationToken cancellationToken)
     {

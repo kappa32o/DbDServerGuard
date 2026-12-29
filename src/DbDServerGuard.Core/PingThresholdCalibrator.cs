@@ -4,52 +4,64 @@ namespace DbDServerGuard.Core;
 
 public sealed record CalibrationDecision(
     int ThresholdMs,
-    bool CanDistinguishKorea,
+    bool CanDistinguishBackup,
     string Summary);
 
 /// <summary>
-/// 各家庭の回線実測値（東京 / ソウルの UDP 7770 往復時間）から、韓国サーバーと判定する閾値を決める。
-/// 閾値はゲーム上の Ping（<see cref="GamePing"/>）で表し、この値以上を韓国とみなす。
+/// 各家庭の回線実測値（優先地域と予備地域の UDP 7770 往復時間）から、予備の地域と判定する閾値を決める。
+/// 日本優先なら東京とソウル、韓国優先ならソウルと東京になる。
+/// 閾値はゲーム上の Ping（<see cref="GamePing"/>）で表し、この値以上を予備の地域とみなす。
 /// </summary>
 public static class PingThresholdCalibrator
 {
     /// <summary>良い回線での判定基準。回線が悪い場合はここに上乗せする。</summary>
     public const int BaseThresholdMs = 35;
 
-    /// <summary>東京の計測値がここまでなら良い回線とみなす。超えた分を基準に上乗せする。</summary>
-    private const int GoodTokyoMeasuredMs = 20;
+    /// <summary>優先地域の計測値がここまでなら良い回線とみなす。超えた分を基準に上乗せする。</summary>
+    private const int GoodPrimaryMeasuredMs = 20;
     private const int MaxThresholdMs = 200;
 
     /// <summary>
-    /// 東京・ソウルの計測値（ms）から閾値を計算する。
+    /// 優先地域と予備地域の計測値（ms）から閾値を計算する。
     /// </summary>
-    public static CalibrationDecision Calculate(int? tokyoMs, int? seoulMs, int fallbackThresholdMs = BaseThresholdMs)
+    public static CalibrationDecision Calculate(int? primaryMs, int? backupMs, int fallbackThresholdMs = BaseThresholdMs)
     {
-        if (tokyoMs is not int tokyo)
+        if (primaryMs is not int primary)
         {
             return new CalibrationDecision(
                 fallbackThresholdMs,
-                CanDistinguishKorea: false,
-                "東京サーバーを計測できなかったため、現在の閾値を維持します");
+                CanDistinguishBackup: false,
+                L.T("%primary%サーバーを計測できなかったため、現在の閾値を維持します"));
         }
 
-        var threshold = Math.Min(BaseThresholdMs + Math.Max(0, tokyo - GoodTokyoMeasuredMs), MaxThresholdMs);
-        var tokyoText = $"東京 {GamePing.FromMeasured(tokyo)}ms";
-        if (seoulMs is not int seoul)
+        var threshold = Math.Min(BaseThresholdMs + Math.Max(0, primary - GoodPrimaryMeasuredMs), MaxThresholdMs);
+        // 一番近い地域でも 200ms 前後になる場所では、上限のままだと正常な接続を常に警告してしまう
+        threshold = Math.Max(threshold, GamePing.FromMeasured(primary) + 10);
+        var primaryText = L.F("%primary% {0}ms", GamePing.FromMeasured(primary));
+        if (!L.Regions.CanIdentifyBackupByPing)
         {
             return new CalibrationDecision(
                 threshold,
-                CanDistinguishKorea: true,
-                $"{tokyoText}（ソウル未計測）→ {threshold}ms 以上を韓国と判定");
+                CanDistinguishBackup: false,
+                backupMs is int measuredBackup
+                    ? L.F("{0} / %backup% {1}ms → %primary%は {2}ms 以上で警告", primaryText, GamePing.FromMeasured(measuredBackup), threshold)
+                    : L.F("{0}（%backup%未計測）→ %primary%は {1}ms 以上で警告", primaryText, threshold));
+        }
+        if (backupMs is not int backup)
+        {
+            return new CalibrationDecision(
+                threshold,
+                CanDistinguishBackup: true,
+                L.F("{0}（%backup%未計測）→ {1}ms 以上を%backupCountry%と判定", primaryText, threshold));
         }
 
-        var seoulGamePing = GamePing.FromMeasured(seoul);
-        var canDistinguish = seoulGamePing >= threshold;
-        var note = canDistinguish ? "" : "（ソウルが近い回線のため、韓国を Ping だけでは見分けられません）";
+        var backupGamePing = GamePing.FromMeasured(backup);
+        var canDistinguish = backupGamePing >= threshold;
+        var note = canDistinguish ? "" : L.T("（%backup%が近い回線のため、%backupCountry%を Ping だけでは見分けられません）");
         return new CalibrationDecision(
             threshold,
             canDistinguish,
-            $"{tokyoText} / ソウル {seoulGamePing}ms → {threshold}ms 以上を韓国と判定{note}");
+            L.F("{0} / %backup% {1}ms → {2}ms 以上を%backupCountry%と判定{3}", primaryText, backupGamePing, threshold, note));
     }
 
     /// <summary>
@@ -60,7 +72,7 @@ public static class PingThresholdCalibrator
         var labels = hostName.Trim().TrimEnd('.').Split('.');
         if (labels.Length == 0)
         {
-            throw new ArgumentException("ホスト名が不正です。", nameof(hostName));
+            throw new ArgumentException(L.T("ホスト名が不正です。"), nameof(hostName));
         }
 
         var bytes = new List<byte>(32)
@@ -77,7 +89,7 @@ public static class PingThresholdCalibrator
         {
             if (string.IsNullOrEmpty(label) || label.Length > 63 || !label.All(char.IsAscii))
             {
-                throw new ArgumentException($"ホスト名のラベルが不正です: {hostName}", nameof(hostName));
+                throw new ArgumentException(L.F("ホスト名のラベルが不正です: {0}", hostName), nameof(hostName));
             }
             bytes.Add((byte)label.Length);
             foreach (var c in label)
