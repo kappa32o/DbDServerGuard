@@ -85,6 +85,12 @@ Get-ChildItem -File | Where-Object { $_.Extension -ne ".pdb" } | Sort-Object Nam
 
 配布フォルダの `DbDServerGuard.exe` を起動すると通常権限のまま画面が開きます。初回は案内ダイアログ（または上部の「バックグラウンド機能をセットアップ」ボタン）から 1 クリック（初回のみ UAC 承認）で、`C:\Program Files\DbDServerGuard` への配置、`LocalSystem` バックグラウンド機能の登録・起動、通常権限での自動常駐登録（`HKCU\Run`）までまとめて完了できます。
 
+## 開発を応援する
+
+DbDServerGuard は無料で使えます。役に立ったら、[GitHub Sponsors](https://github.com/sponsors/kappa32o) からコーヒー 1 杯分の応援をいただけると、開発の励みになります。
+
+応援は任意です。応援の有無で、使える機能やサポートに差はありません。
+
 ## 設計資料
 
 - [詳細設計書: 画面・処理の流れ・クラス・保存データ](docs/design.md)
