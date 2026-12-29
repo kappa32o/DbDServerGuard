@@ -29,7 +29,7 @@
   "Windows 標準の ETW 監視で接続先の IP と応答速度だけを読み取り、ロビーで表示します。": "Uses Windows ETW monitoring to read only the server IP and response time, and shows them in the lobby.",
   "③ 画面は通常権限で動作": "3. The window runs with normal user rights",
   "強い権限が必要な hosts の変更と監視だけを、バックグラウンド機能が行います。": "Only the work that needs higher rights, changing hosts and monitoring, runs in a background service.",
-  "DbD を終了すると自動で解除": "Turns off when DbD closes",
+  "DbD を終了すると自動で解除（アプリの起動中のみ・設定で OFF にできます）": "Turns off when DbD closes (only while this app is running; can be disabled in settings)",
   "ここから先には\n触れません": "The app stops\nhere",
   "ゲーム本体・アンチチート（EAC）": "The game and its anti-cheat (EAC)",
   "Dead by Daylight 本体  ◀──▶  EAC": "Dead by Daylight  ◀──▶  EAC",
