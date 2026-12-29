@@ -14,7 +14,7 @@ public sealed class IpcCommandHandler
 
     private readonly ProtectionEngine _engine;
     private readonly DiagnosticsService _diagnosticsService;
-    private readonly Func<List<ServerTrafficSample>> _drainTraffic;
+    private readonly Func<List<TrafficTotal>> _readTraffic;
     private readonly Func<(bool IsRunning, string BackendName, string? LastError)> _getSnifferState;
     private readonly string _regionsJsonPath;
 
@@ -25,13 +25,13 @@ public sealed class IpcCommandHandler
     public IpcCommandHandler(
         ProtectionEngine engine,
         DiagnosticsService diagnosticsService,
-        Func<List<ServerTrafficSample>> drainTraffic,
+        Func<List<TrafficTotal>> readTraffic,
         Func<(bool IsRunning, string BackendName, string? LastError)> getSnifferState,
         string regionsJsonPath)
     {
         _engine = engine;
         _diagnosticsService = diagnosticsService;
-        _drainTraffic = drainTraffic;
+        _readTraffic = readTraffic;
         _getSnifferState = getSnifferState;
         _regionsJsonPath = regionsJsonPath;
 
@@ -58,7 +58,7 @@ public sealed class IpcCommandHandler
                 IpcCommands.GetStatus => HandleGetStatus(),
                 IpcCommands.Apply => await HandleApplyAsync(request, cancellationToken),
                 IpcCommands.DisableAll => HandleDisableAll(),
-                IpcCommands.DrainTrafficSamples => HandleDrainTrafficSamples(),
+                IpcCommands.ReadTrafficTotals => HandleReadTrafficTotals(),
                 IpcCommands.RunDiagnostics => await HandleRunDiagnosticsAsync(),
                 IpcCommands.RefreshAwsRanges => await HandleRefreshAwsRangesAsync(cancellationToken),
                 IpcCommands.LookupAwsIps => HandleLookupAwsIps(request.IpAddresses),
@@ -151,19 +151,20 @@ public sealed class IpcCommandHandler
         };
     }
 
-    private IpcResponse HandleDrainTrafficSamples()
+    private IpcResponse HandleReadTrafficTotals()
     {
-        var samples = _drainTraffic();
+        var totals = _readTraffic();
         var sniffer = _getSnifferState();
         var aws = _engine.CurrentAwsRanges;
 
-        var dtos = new List<TrafficSampleDto>(samples.Count);
-        foreach (var s in samples)
+        var dtos = new List<TrafficTotalDto>(totals.Count);
+        foreach (var s in totals)
         {
-            dtos.Add(new TrafficSampleDto
+            dtos.Add(new TrafficTotalDto
             {
                 ServerIp = s.ServerIp.ToString(),
                 Port = s.Port,
+                StreamId = s.StreamId,
                 SentPackets = s.SentPackets,
                 ReceivedPackets = s.ReceivedPackets,
                 EstimatedPingMs = s.EstimatedPingMs,
@@ -178,7 +179,7 @@ public sealed class IpcCommandHandler
             ServiceVersion = IpcConstants.ServiceVersion,
             TrafficBatch = new TrafficBatchDto
             {
-                Samples = dtos,
+                Totals = dtos,
                 SnifferRunning = sniffer.IsRunning,
                 SnifferBackend = sniffer.BackendName,
                 SnifferError = sniffer.LastError,

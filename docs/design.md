@@ -149,7 +149,7 @@ scripts/publish.ps1, install.ps1, uninstall.ps1  配布ビルド、サービス�
 1. DbD のプロセスを確認する。
    - 起動した: `PromptOnGameLaunch` が ON で保護が無効または状態不明なら、接続モードの選択を表示する。
    - 5 回連続で見つからない: 終了とみなす。`AutoDisableOnGameExit` が ON なら、待機中の適用を取り消して解除する。
-2. 直近 1 秒の通信量と推定 Ping を受け取り、必要なら監視を再起動する。
+2. 接続先ごとの通信量の累計と推定 Ping を受け取って前回から増えた分を求め、必要なら監視を再起動する。
 3. 接続の開始と終了を更新し、終了した試合を履歴に記録する。
 4. 接続先と推定 Ping を表示し、ロビー中であればオーバーレイを更新し、必要なら警告する。
 
@@ -250,7 +250,7 @@ scripts/publish.ps1, install.ps1, uninstall.ps1  配布ビルド、サービス�
 | `ProtectionEngine` | hosts 適用・解除・DNS フラッシュ、AWS リスト更新の一貫制御 |
 | `WindowsHostsService` | hosts の安全な読み書き、バックアップ、DNS キャッシュの消去 |
 | `LegacyFirewallCleanup` | 旧 v1.0.0 由来の FW ルール残存時のみ削除するクリーンアップ専用ヘルパー |
-| `UdpPacketSniffer`、`EtwUdpSniffer` | カーネル ETW 優先・RawSocket フォールバックの UDP 監視制御、1 秒集計、RTT 計測 |
+| `UdpPacketSniffer`、`EtwUdpSniffer` | カーネル ETW 優先・RawSocket フォールバックの UDP 監視制御、接続先ごとの累計、RTT 計測 |
 | `DiagnosticsService` | セルフチェックの実行と結果の作成 |
 | `ServiceIpcClient` | UI 側の名前付きパイプ IPC クライアント（SCM PID 検証付き）と都度 UAC 起動口 |
 | `ServerRegionResolver` | AWS リスト・PTR・HTTPS GeoIP（`freeipapi.com` 優先）によるリージョン特定とキャッシュ管理 |
@@ -363,9 +363,9 @@ IP アドレスをキーとし、`RegionCode`、`FallbackLabel`（制御文字�
 
 ### 5.5 regions.json
 
-exe と同じフォルダに置く。ない場合は、開発用に `data\regions.json` も探す。
+exe と同じフォルダに置く。ほかの場所は探さない。
 
-ファイルがない場合や、JSON の誤り、`code` や `hosts` の欠落、不正なホスト名（改行・空白・`#`・許可外ドメイン）がある場合は、ビルド時にアプリへ組み込んだ同じ内容の定義を使う。壊れたファイルは書き換えない。アプリ内の「regions.json を開く」から内蔵エディタで検証しながら編集・保存できる。
+ファイルがない場合や、JSON の誤り、`code` や `hosts` の欠落、`nameJa` や `group` の null、不正なホスト名（改行・空白・`#`・許可外ドメイン）がある場合は、ビルド時にアプリへ組み込んだ同じ内容の定義を使う。壊れたファイルは書き換えない。アプリ内の「regions.json を開く」から内蔵エディタで検証しながら編集・保存できる。
 
 | 項目 | 内容 |
 |---|---|

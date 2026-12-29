@@ -116,11 +116,11 @@ public sealed class RegionCatalog
 
         // JSON に null があると、型の宣言にかかわらず null が入る
         var isValid = catalog.AlwaysBlocked is not null &&
-            catalog.Regions.All(r => r is not null && HasCodeAndHosts(r.Code, r.Hosts)) &&
+            catalog.Regions.All(r => r is not null && r.NameJa is not null && r.Group is not null && HasCodeAndHosts(r.Code, r.Hosts)) &&
             catalog.AlwaysBlocked.All(r => r is not null && HasCodeAndHosts(r.Code, r.Hosts));
         if (!isValid)
         {
-            throw new InvalidDataException(L.T("regions.json に、code または hosts が正しくない項目があります。"));
+            throw new InvalidDataException(L.T("regions.json に、code・nameJa・group・hosts のどれかが正しくない項目があります。"));
         }
 
         return catalog;

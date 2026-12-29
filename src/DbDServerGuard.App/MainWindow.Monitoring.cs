@@ -65,26 +65,34 @@ public partial class MainWindow
                 }
             }
 
-            // 2. サービスから直近 1 秒の UDP サンプルを取得
+            // 2. サービスから UDP 通信の累計を読み、前回から増えた分を求める
             var samples = new List<ServerTrafficSample>();
             if (_serviceConnected)
             {
                 try
                 {
-                    var resp = await _ipcClient.DrainTrafficSamplesAsync();
+                    var resp = await _ipcClient.ReadTrafficTotalsAsync();
                     if (resp.Ok && resp.TrafficBatch is { } batch)
                     {
                         _snifferRunning = batch.SnifferRunning;
                         _snifferBackend = batch.SnifferBackend;
                         _snifferError = batch.SnifferError;
-                        foreach (var dto in batch.Samples)
+                        var totals = new List<TrafficTotal>();
+                        foreach (var dto in batch.Totals)
                         {
                             if (IPAddress.TryParse(dto.ServerIp, out var ip))
                             {
                                 _awsLookupCache[dto.ServerIp] = (dto.AwsRegion, dto.IsGlobalAccelerator);
-                                samples.Add(new ServerTrafficSample(ip, dto.Port, dto.SentPackets, dto.ReceivedPackets, dto.EstimatedPingMs));
+                                totals.Add(new TrafficTotal(ip, dto.Port, dto.StreamId, dto.SentPackets, dto.ReceivedPackets, dto.EstimatedPingMs));
                             }
                         }
+                        samples = _trafficReader.Read(totals);
+                    }
+                    else
+                    {
+                        // 版の違うサービスはこの要求を知らない。監視が動いているように見せない
+                        _snifferRunning = false;
+                        _snifferError = resp.Error;
                     }
                 }
                 catch

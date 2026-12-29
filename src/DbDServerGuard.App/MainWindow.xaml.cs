@@ -44,6 +44,7 @@ public partial class MainWindow : Window
     private ServiceVersionComparison _serviceVersionComparison = ServiceVersionComparison.Match;
     private string? _connectedServiceVersion;
     private bool _snifferRunning;
+    private readonly TrafficDeltaReader _trafficReader = new();
     private string _snifferBackend = "ETW";
     private string? _snifferError;
     private bool _tickBusy;
@@ -151,21 +152,10 @@ public partial class MainWindow : Window
     {
         // Program Files にサービスが配置済みの場合は、配布フォルダから UI を起動したときも
         // サービス側と同じ regions.json を参照・編集できるよう Program Files 側を優先する。
-        if (File.Exists(ServiceIpcClient.InstalledRegionsPath))
-        {
-            return ServiceIpcClient.InstalledRegionsPath;
-        }
-        var besideExe = Path.Combine(AppContext.BaseDirectory, "regions.json");
-        if (File.Exists(besideExe))
-        {
-            return besideExe;
-        }
-        var dataCandidate = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "data", "regions.json"));
-        if (File.Exists(dataCandidate))
-        {
-            return dataCandidate;
-        }
-        return besideExe;
+        // 親フォルダへはさかのぼらない（Program Files からは、一般ユーザーが作れる C:\ 直下に届くため）。
+        return File.Exists(ServiceIpcClient.InstalledRegionsPath)
+            ? ServiceIpcClient.InstalledRegionsPath
+            : Path.Combine(AppContext.BaseDirectory, "regions.json");
     }
 
     private void WarnIfBuiltInCatalogUsed(bool canShowDialog)
