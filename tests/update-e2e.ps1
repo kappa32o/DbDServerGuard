@@ -148,3 +148,5 @@ finally {
     Stop-Process -Id $server.Id -ErrorAction SilentlyContinue
 }
 Write-Host "すべて成功"
+# 直前に確かめた「失敗するはずの導入」の終了コードを、試験の結果として返さない
+exit 0
