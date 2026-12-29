@@ -1,33 +1,30 @@
-name: 要望・不具合 / Feedback / 의견·오류
-description: ほしい機能や不具合を送る / Request a feature or report a bug / 기능 요청이나 오류 신고
+name: 要望・不具合
+description: ほしい機能や不具合を送る
 body:
   - type: markdown
     attributes:
       value: |
-        日本語、English、한국어 のどれでも書けます。
         この内容は誰でも見られます。IP アドレス、名前、ファイルの場所（`C:\Users\...`）は書かないでください。
 
-        This page is public. Please leave out IP addresses, names, and file paths (`C:\Users\...`).
-
-        이 내용은 누구나 볼 수 있습니다. IP 주소, 이름, 파일 경로(`C:\Users\...`)는 쓰지 마세요.
+        [English](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.en.yml) ・ [한국어](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.ko.yml)
   - type: dropdown
     id: kind
     attributes:
-      label: 種類 / Type / 종류
+      label: 種類
       options:
-        - ほしい機能 / Feature request / 원하는 기능
-        - 使いにくいところ / Hard to use / 불편한 점
-        - 不具合 / Bug / 오류
-        - その他 / Other / 기타
+        - ほしい機能
+        - 使いにくいところ
+        - 不具合
+        - その他
     validations:
       required: true
   - type: textarea
     id: details
     attributes:
-      label: 内容 / Details / 내용
+      label: 内容
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: アプリの版 / App version / 앱 버전
+      label: アプリの版

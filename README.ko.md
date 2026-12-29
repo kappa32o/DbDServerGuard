@@ -1,6 +1,6 @@
-# DbDServerGuard
+<p align="right"><a href="README.md">日本語</a> ・ <a href="README.en.md">English</a></p>
 
-[日本語](README.md) | [English](README.en.md) | 한국어
+# DbDServerGuard
 
 Dead by Daylight의 매칭 서버를 한국 서버(서울: `ap-northeast-2`) 중심으로 조정하고 모니터링하는 Windows 전용 도구입니다.
 
@@ -46,13 +46,13 @@ Dead by Daylight의 매칭 서버를 한국 서버(서울: `ap-northeast-2`) 중
 
 ## 의견·오류 보내기
 
-앱 탭 오른쪽의 "의견 보내기"에서 보낼 수 있습니다. GitHub 계정이 있으면 [Issues](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml)에도 쓸 수 있습니다. Issues는 누구나 볼 수 있으므로 IP 주소나 개인 정보는 쓰지 마세요.
+앱 탭 오른쪽의 "의견 보내기"에서 보낼 수 있습니다. GitHub 계정이 있으면 [Issues](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.ko.yml)에도 쓸 수 있습니다. Issues는 누구나 볼 수 있으므로 IP 주소나 개인 정보는 쓰지 마세요.
 
 받은 의견은 이름과 연락처를 빼고 요약하여 [의견 목록](https://github.com/kappa32o/DbDServerGuard/issues?q=is%3Aissue%20sort%3Areactions-%2B1-desc)에 공개합니다. 라벨(접수, 검토 중, 진행 중, 완료, 보류)로 현재 상태를 알 수 있습니다.
 
 원하는 의견의 첫 글에 👍를 눌러 투표할 수 있습니다(GitHub 계정 필요). 목록은 👍가 많은 순서로 정렬됩니다. 반영된 의견은 [변경 기록](CHANGELOG.md)(일본어)에 적습니다.
 
-코드 변경(풀 리퀘스트)은 받지 않습니다. 자세한 내용은 [의견 안내](CONTRIBUTING.md#한국어)를 봐 주세요. 취약점은 공개된 곳에 쓰지 말고 [이 방법](SECURITY.md#한국어)으로 알려 주세요.
+코드 변경(풀 리퀘스트)은 받지 않습니다. 자세한 내용은 [의견 안내](CONTRIBUTING.ko.md)를 봐 주세요. 취약점은 공개된 곳에 쓰지 말고 [이 방법](SECURITY.ko.md)으로 알려 주세요.
 
 ## 시작하기
 

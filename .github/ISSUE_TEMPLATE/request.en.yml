@@ -1,0 +1,30 @@
+name: Feedback
+description: Request a feature or report a bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Please leave out IP addresses, names, and file paths (`C:\Users\...`).
+
+        [日本語](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml) ・ [한국어](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.ko.yml)
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options:
+        - Feature request
+        - Hard to use
+        - Bug
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
