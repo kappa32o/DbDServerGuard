@@ -476,6 +476,7 @@
 
     <!-- フッター -->
     <DockPanel Grid.Row="2" Margin="0,8,0,0">
+      <Button DockPanel.Dock="Left" Content="{l:Tr '要望を送る'}" Click="ShowFeedback_Click" Padding="10,4" FontSize="11.5" Margin="0,0,10,0" Style="{StaticResource SecondaryButtonStyle}" />
       <TextBlock x:Name="FooterMessageText" Text="{l:Tr '準備完了（×ボタンでタスクトレイに常駐します）'}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
         <TextBlock Text="DbDServerGuard v1.1.0" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
