@@ -64,7 +64,7 @@ The service runs as `LocalSystem` because editing `hosts` and monitoring connect
 
 ## Feedback
 
-Select "Send feedback" at the bottom left of the app. If you have a GitHub account, you can also [open an issue](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml). Issues are public, so leave out IP addresses and personal information.
+Select "Send feedback" to the right of the tabs in the app. If you have a GitHub account, you can also [open an issue](https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml). Issues are public, so leave out IP addresses and personal information.
 
 Requests are summarized without names or contact details and published in the [request list](https://github.com/kappa32o/DbDServerGuard/issues?q=is%3Aissue%20sort%3Areactions-%2B1-desc). Labels show the status: Received, Considering, In progress, Done, or Not planned.
 
