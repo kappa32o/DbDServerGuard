@@ -6,7 +6,7 @@ namespace DbDServerGuard.App;
 public sealed class RegionItemViewModel : INotifyPropertyChanged
 {
     private bool _isSelected;
-    private string _onlineBadge = "確認中";
+    private string _onlineBadge = L.T("確認中");
     private System.Windows.Media.Brush _onlineColor = System.Windows.Media.Brushes.Gray;
 
     public string Code { get; }
@@ -48,8 +48,8 @@ public sealed class RegionItemViewModel : INotifyPropertyChanged
     public RegionItemViewModel(RegionEntry entry)
     {
         Code = entry.Code;
-        DisplayTitle = $"{entry.NameJa}";
-        SubLabel = $"{entry.Group} · {entry.Code}";
+        DisplayTitle = L.T(entry.NameJa);
+        SubLabel = $"{L.T(entry.Group)} · {entry.Code}";
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

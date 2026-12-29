@@ -1,3 +1,5 @@
+using DbDServerGuard.Core;
+
 namespace DbDServerGuard.Service.Services;
 
 public enum LegacyFirewallCleanupStatus
@@ -54,7 +56,7 @@ public static class LegacyFirewallCleanup
             if (policyType is null)
             {
                 return LegacyFirewallCleanupResult.Unavailable(
-                    "Windows ファイアウォールの状態を確認できなかったため、旧 FW ルールの掃除をスキップしました。");
+                    L.T("Windows ファイアウォールの状態を確認できなかったため、旧 FW ルールの掃除をスキップしました。"));
             }
 
             dynamic policy = Activator.CreateInstance(policyType)!;
@@ -74,7 +76,7 @@ public static class LegacyFirewallCleanup
         {
             // Windows ファイアウォールサービス（mpssvc）停止・無効化等で一覧自体を参照できないケース
             return LegacyFirewallCleanupResult.Unavailable(
-                $"Windows ファイアウォールの状態を確認できなかったため、旧 FW ルールの掃除をスキップしました（{ex.Message}）。");
+                L.F("Windows ファイアウォールの状態を確認できなかったため、旧 FW ルールの掃除をスキップしました（{0}）。", ex.Message));
         }
 
         if (targets.Count == 0)
@@ -100,6 +102,6 @@ public static class LegacyFirewallCleanup
         return failures.Count == 0
             ? LegacyFirewallCleanupResult.Ok(removed)
             : LegacyFirewallCleanupResult.DeleteFailed(
-                $"旧 FW ルールの削除に一部失敗しました（成功 {removed}/{targets.Count} 件: {failures[0]}）");
+                L.F("旧 FW ルールの削除に一部失敗しました（成功 {0}/{1} 件: {2}）", removed, targets.Count, failures[0]));
     }
 }

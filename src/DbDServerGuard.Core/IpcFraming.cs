@@ -23,7 +23,7 @@ public static class IpcFraming
         var payload = JsonSerializer.SerializeToUtf8Bytes(message, JsonOptions);
         if (payload.Length == 0 || payload.Length > maxBytes)
         {
-            throw new InvalidDataException($"IPC メッセージサイズが上限（{maxBytes} バイト）を超えています: {payload.Length}");
+            throw new InvalidDataException(L.F("IPC メッセージサイズが上限（{0} バイト）を超えています: {1}", maxBytes, payload.Length));
         }
 
         var header = new byte[4];
@@ -43,7 +43,7 @@ public static class IpcFraming
         var length = BinaryPrimitives.ReadInt32LittleEndian(header);
         if (length <= 0 || length > maxBytes)
         {
-            throw new InvalidDataException($"不正な IPC メッセージ長です: {length}（上限 {maxBytes} バイト）");
+            throw new InvalidDataException(L.F("不正な IPC メッセージ長です: {0}（上限 {1} バイト）", length, maxBytes));
         }
 
         var payload = new byte[length];
@@ -52,7 +52,7 @@ public static class IpcFraming
         var deserialized = JsonSerializer.Deserialize<T>(payload, JsonOptions);
         if (deserialized is null)
         {
-            throw new InvalidDataException("IPC メッセージの JSON デシリアライズ結果が null です。");
+            throw new InvalidDataException(L.T("IPC メッセージの JSON デシリアライズ結果が null です。"));
         }
         return deserialized;
     }
@@ -65,7 +65,7 @@ public static class IpcFraming
             var read = await stream.ReadAsync(buffer.AsMemory(offset, buffer.Length - offset), cancellationToken).ConfigureAwait(false);
             if (read == 0)
             {
-                throw new EndOfStreamException("IPC ストリームが途中で切断されました。");
+                throw new EndOfStreamException(L.T("IPC ストリームが途中で切断されました。"));
             }
             offset += read;
         }

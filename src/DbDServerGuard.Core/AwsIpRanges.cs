@@ -60,11 +60,11 @@ public sealed class AwsIpRanges
     public static AwsIpRanges Parse(string json)
     {
         var doc = JsonSerializer.Deserialize<RawDocument>(json)
-            ?? throw new InvalidDataException("AWS ip-ranges.json の解析に失敗しました。");
+            ?? throw new InvalidDataException(L.T("AWS ip-ranges.json の解析に失敗しました。"));
 
         if (doc.Prefixes is null || doc.Prefixes.Count == 0)
         {
-            throw new InvalidDataException("AWS ip-ranges.json に IPv4 プレフィックスが含まれていません。");
+            throw new InvalidDataException(L.T("AWS ip-ranges.json に IPv4 プレフィックスが含まれていません。"));
         }
 
         var map = new Dictionary<(uint Net, byte Len, string Region), PrefixEntry>();
@@ -100,7 +100,7 @@ public sealed class AwsIpRanges
 
         if (map.Count == 0)
         {
-            throw new InvalidDataException("有効な IPv4 プレフィックスが見つかりませんでした。");
+            throw new InvalidDataException(L.T("有効な IPv4 プレフィックスが見つかりませんでした。"));
         }
 
         var list = map.Values

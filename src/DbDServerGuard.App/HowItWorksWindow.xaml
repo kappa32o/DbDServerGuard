@@ -1,12 +1,13 @@
 <Window x:Class="DbDServerGuard.App.HowItWorksWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DbDServerGuard のしくみ・動作要件"
+        xmlns:l="clr-namespace:DbDServerGuard.App.Localization"
+        Title="{l:Tr 'DbDServerGuard のしくみ・動作要件'}"
         Width="900" Height="620" MinWidth="680" MinHeight="480"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource AppBackgroundBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
-        FontFamily="Yu Gothic UI, Meiryo, Segoe UI">
+        FontFamily="{l:UiFont}">
   <Grid Margin="16">
     <Grid.RowDefinitions>
       <RowDefinition Height="*" />
@@ -39,12 +40,12 @@
       </TabControl.Resources>
 
       <!-- タブ1: しくみ図（テーマ連動ベクター図） -->
-      <TabItem Header="しくみ図">
+      <TabItem Header="{l:Tr 'しくみ図'}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <Border Style="{StaticResource CardBorderStyle}" Padding="18">
             <StackPanel>
-              <TextBlock Text="DbDServerGuard のしくみ" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" />
-              <TextBlock Text="Windows の標準機能だけを使い、ゲーム本体には一切さわらない設計"
+              <TextBlock Text="{l:Tr 'DbDServerGuard のしくみ'}" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" />
+              <TextBlock Text="{l:Tr 'Windows の標準機能だけを使い、ゲーム本体には一切さわらない設計'}"
                          FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,16" />
 
               <Grid>
@@ -60,14 +61,14 @@
                   <StackPanel>
                     <Border CornerRadius="6" Padding="10,4" HorizontalAlignment="Center" Margin="0,0,0,12"
                             Background="{DynamicResource AccentBrush}">
-                      <TextBlock Text="このアプリがしていること（Windows の通信設定だけ）" FontSize="11.5" FontWeight="Bold" Foreground="White" />
+                      <TextBlock Text="{l:Tr 'このアプリがしていること（Windows の通信設定だけ）'}" FontSize="11.5" FontWeight="Bold" Foreground="White" />
                     </Border>
 
                     <Border CornerRadius="8" Padding="12,10" Margin="0,0,0,8" BorderThickness="1"
                             Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}">
                       <StackPanel>
-                        <TextBlock Text="① hosts 設定で東京へ案内" FontSize="13.5" FontWeight="Bold" />
-                        <TextBlock Text="マッチング前の接続候補（Ping 計測先）を整理し、日本サーバーへ誘導します。"
+                        <TextBlock Text="{l:Tr '① hosts 設定で%primary%へ案内'}" FontSize="13.5" FontWeight="Bold" />
+                        <TextBlock Text="{l:Tr 'マッチング前の接続候補（Ping 計測先）を整理し、%primaryCountry%サーバーへ誘導します。'}"
                                    FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
                       </StackPanel>
                     </Border>
@@ -75,8 +76,8 @@
                     <Border CornerRadius="8" Padding="12,10" Margin="0,0,0,8" BorderThickness="1"
                             Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}">
                       <StackPanel>
-                        <TextBlock Text="② ロビーで Ping と地域を表示" FontSize="13.5" FontWeight="Bold" />
-                        <TextBlock Text="Windows 標準の ETW 監視で接続先 IP と応答速度だけを読み取り、ロビー中に通知します。"
+                        <TextBlock Text="{l:Tr '② ロビーで Ping と地域を表示'}" FontSize="13.5" FontWeight="Bold" />
+                        <TextBlock Text="{l:Tr 'Windows 標準の ETW 監視で接続先 IP と応答速度だけを読み取り、ロビー中に通知します。'}"
                                    FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
                       </StackPanel>
                     </Border>
@@ -84,15 +85,15 @@
                     <Border CornerRadius="8" Padding="12,10" Margin="0,0,0,10" BorderThickness="1"
                             Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}">
                       <StackPanel>
-                        <TextBlock Text="③ 権限分離で安全に自動常駐" FontSize="13.5" FontWeight="Bold" />
-                        <TextBlock Text="画面は通常権限のまま動作し、hosts 誘導と監視だけを最小限のバックグラウンド機能に分離しています。"
+                        <TextBlock Text="{l:Tr '③ 権限分離で安全に自動常駐'}" FontSize="13.5" FontWeight="Bold" />
+                        <TextBlock Text="{l:Tr '画面は通常権限のまま動作し、hosts 誘導と監視だけを最小限のバックグラウンド機能に分離しています。'}"
                                    FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
                       </StackPanel>
                     </Border>
 
                     <Border CornerRadius="12" Padding="10,4" HorizontalAlignment="Center"
                             Background="{DynamicResource SuccessBgBrush}" BorderBrush="{DynamicResource SuccessBrush}" BorderThickness="1">
-                      <TextBlock Text="DbD 終了で自動解除・元通り" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" />
+                      <TextBlock Text="{l:Tr 'DbD 終了で自動解除・元通り'}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" />
                     </Border>
                   </StackPanel>
                 </Border>
@@ -101,7 +102,7 @@
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8,0">
                   <Border CornerRadius="10" Padding="10,8" BorderThickness="1.5"
                           Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}">
-                    <TextBlock Text="この境界から先には&#x0a;一切ノータッチ" TextAlignment="Center" FontSize="11.5" FontWeight="Bold" />
+                    <TextBlock Text="{l:Tr 'この境界から先には&#x0a;一切ノータッチ'}" TextAlignment="Center" FontSize="11.5" FontWeight="Bold" />
                   </Border>
                 </StackPanel>
 
@@ -111,21 +112,21 @@
                   <StackPanel>
                     <Border CornerRadius="6" Padding="10,4" HorizontalAlignment="Center" Margin="0,0,0,12"
                             Background="{DynamicResource SuccessBgBrush}" BorderBrush="{DynamicResource SuccessBrush}" BorderThickness="1">
-                      <TextBlock Text="ゲーム本体・アンチチート（EAC）" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
+                      <TextBlock Text="{l:Tr 'ゲーム本体・アンチチート（EAC）'}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
                     </Border>
 
                     <Border CornerRadius="8" Padding="12,12" Margin="0,0,0,10" BorderThickness="1"
                             Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}">
-                      <TextBlock Text="Dead by Daylight 本体  ◀──▶  EAC" HorizontalAlignment="Center" FontSize="13.5" FontWeight="Bold" />
+                      <TextBlock Text="{l:Tr 'Dead by Daylight 本体  ◀──▶  EAC'}" HorizontalAlignment="Center" FontSize="13.5" FontWeight="Bold" />
                     </Border>
 
                     <Border CornerRadius="8" Padding="12,10" Margin="0,0,0,8" BorderThickness="1"
                             Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}">
                       <DockPanel>
                         <Border DockPanel.Dock="Right" CornerRadius="10" Padding="10,2" Background="{DynamicResource SuccessBgBrush}">
-                          <TextBlock Text="なし" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
+                          <TextBlock Text="{l:Tr 'なし'}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
                         </Border>
-                        <TextBlock Text="ゲームファイルの改ざん" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:Tr 'ゲームファイルの改ざん'}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                       </DockPanel>
                     </Border>
 
@@ -133,9 +134,9 @@
                             Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}">
                       <DockPanel>
                         <Border DockPanel.Dock="Right" CornerRadius="10" Padding="10,2" Background="{DynamicResource SuccessBgBrush}">
-                          <TextBlock Text="なし" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
+                          <TextBlock Text="{l:Tr 'なし'}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
                         </Border>
-                        <TextBlock Text="メモリの読み書き・改造" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:Tr 'メモリの読み書き・改造'}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                       </DockPanel>
                     </Border>
 
@@ -143,9 +144,9 @@
                             Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}">
                       <DockPanel>
                         <Border DockPanel.Dock="Right" CornerRadius="10" Padding="10,2" Background="{DynamicResource SuccessBgBrush}">
-                          <TextBlock Text="なし" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
+                          <TextBlock Text="{l:Tr 'なし'}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
                         </Border>
-                        <TextBlock Text="通信データの書き換え・遮断" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:Tr '通信データの書き換え・遮断'}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                       </DockPanel>
                     </Border>
                   </StackPanel>
@@ -154,7 +155,7 @@
 
               <Border CornerRadius="8" Padding="12,8" Margin="0,14,0,0"
                       Background="{DynamicResource SurfaceElevatedBrush}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1">
-                <TextBlock Text="通信の中身やゲーム本体は触らず、Windows 標準の hosts 設定と ETW 監視だけで日本サーバーへ繋ぎやすくするツールです。"
+                <TextBlock Text="{l:Tr '通信の中身やゲーム本体は触らず、Windows 標準の hosts 設定と ETW 監視だけで%primaryCountry%サーバーへ繋ぎやすくするツールです。'}"
                            FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" />
               </Border>
             </StackPanel>
@@ -163,12 +164,12 @@
       </TabItem>
 
       <!-- タブ2: 動作要件・注意点 -->
-      <TabItem Header="動作要件・注意点">
+      <TabItem Header="{l:Tr '動作要件・注意点'}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel>
             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
               <StackPanel>
-                <TextBlock Text="対応環境・技術要件" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" />
+                <TextBlock Text="{l:Tr '対応環境・技術要件'}" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" />
                 <Grid>
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="180" />
@@ -186,49 +187,49 @@
                     <RowDefinition Height="Auto" />
                   </Grid.RowDefinitions>
 
-                  <TextBlock Grid.Row="0" Grid.Column="0" Text="対応 OS" FontWeight="SemiBold" Margin="0,0,12,8" />
+                  <TextBlock Grid.Row="0" Grid.Column="0" Text="{l:Tr '対応 OS'}" FontWeight="SemiBold" Margin="0,0,12,8" />
                   <TextBlock Grid.Row="0" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8"
-                             Text="Windows 10（64bit・バージョン 1607 以降）または Windows 11（64bit）&#x0a;※ 32bit Windows、ARM64 版、S モード、macOS、Linux、家庭用ゲーム機は非対応" />
+                             Text="{l:Tr 'Windows 10（64bit・バージョン 1607 以降）または Windows 11（64bit）&#x0a;※ 32bit Windows、ARM64 版、S モード、macOS、Linux、家庭用ゲーム機は非対応'}" />
 
                   <TextBlock Grid.Row="1" Grid.Column="0" Text="CPU" FontWeight="SemiBold" Margin="0,0,12,8" />
-                  <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8" Text="x64（64bit）専用" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8" Text="{l:Tr 'x64（64bit）専用'}" />
 
-                  <TextBlock Grid.Row="2" Grid.Column="0" Text="ランタイム・ドライバ" FontWeight="SemiBold" Margin="0,0,12,8" />
+                  <TextBlock Grid.Row="2" Grid.Column="0" Text="{l:Tr 'ランタイム・ドライバ'}" FontWeight="SemiBold" Margin="0,0,12,8" />
                   <TextBlock Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8"
-                             Text="追加インストール不要（.NET 10 ランタイム同梱。Npcap / WinPcap などの外部ドライバも不要）" />
+                             Text="{l:Tr '追加インストール不要（.NET 10 ランタイム同梱。Npcap / WinPcap などの外部ドライバも不要）'}" />
 
-                  <TextBlock Grid.Row="3" Grid.Column="0" Text="権限" FontWeight="SemiBold" Margin="0,0,12,8" />
+                  <TextBlock Grid.Row="3" Grid.Column="0" Text="{l:Tr '権限'}" FontWeight="SemiBold" Margin="0,0,12,8" />
                   <TextBlock Grid.Row="3" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8"
-                             Text="初回セットアップ・更新・アンインストール時のみ管理者権限（UAC 承認）が必要。普段の起動と自動起動は通常権限で動作" />
+                             Text="{l:Tr '初回セットアップ・更新・アンインストール時のみ管理者権限（UAC 承認）が必要。普段の起動と自動起動は通常権限で動作'}" />
 
-                  <TextBlock Grid.Row="4" Grid.Column="0" Text="ディスク空き容量" FontWeight="SemiBold" Margin="0,0,12,8" />
+                  <TextBlock Grid.Row="4" Grid.Column="0" Text="{l:Tr 'ディスク空き容量'}" FontWeight="SemiBold" Margin="0,0,12,8" />
                   <TextBlock Grid.Row="4" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8"
-                             Text="約 300 MB 以上（本体・Program Files 配置・キャッシュ・hosts バックアップ分）" />
+                             Text="{l:Tr '約 300 MB 以上（本体・Program Files 配置・キャッシュ・hosts バックアップ分）'}" />
 
-                  <TextBlock Grid.Row="5" Grid.Column="0" Text="対応する PC 版 DbD" FontWeight="SemiBold" Margin="0,0,12,8" />
+                  <TextBlock Grid.Row="5" Grid.Column="0" Text="{l:Tr '対応する PC 版 DbD'}" FontWeight="SemiBold" Margin="0,0,12,8" />
                   <TextBlock Grid.Row="5" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8"
-                             Text="Steam 版・Epic Games Store 版・Microsoft Store / Xbox PC アプリ版（すべて自動対応・パス指定不要）" />
+                             Text="{l:Tr 'Steam 版・Epic Games Store 版・Microsoft Store / Xbox PC アプリ版（すべて自動対応・パス指定不要）'}" />
 
-                  <TextBlock Grid.Row="6" Grid.Column="0" Text="ネットワーク" FontWeight="SemiBold" Margin="0,0,12,8" />
+                  <TextBlock Grid.Row="6" Grid.Column="0" Text="{l:Tr 'ネットワーク'}" FontWeight="SemiBold" Margin="0,0,12,8" />
                   <TextBlock Grid.Row="6" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8"
-                             Text="IPv4 でインターネット接続できる環境。OS 標準の hosts 名前解決が有効であること" />
+                             Text="{l:Tr 'IPv4 でインターネット接続できる環境。OS 標準の hosts 名前解決が有効であること'}" />
 
-                  <TextBlock Grid.Row="7" Grid.Column="0" Text="Windows 標準機能" FontWeight="SemiBold" Margin="0,0,12,8" />
+                  <TextBlock Grid.Row="7" Grid.Column="0" Text="{l:Tr 'Windows 標準機能'}" FontWeight="SemiBold" Margin="0,0,12,8" />
                   <TextBlock Grid.Row="7" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8"
-                             Text="接続誘導は hosts、リアルタイム監視は Windows カーネル ETW を使用（ファイアウォール設定は変更しません）" />
+                             Text="{l:Tr '接続誘導は hosts、リアルタイム監視は Windows カーネル ETW を使用（ファイアウォール設定は変更しません）'}" />
 
-                  <TextBlock Grid.Row="8" Grid.Column="0" Text="ロビーオーバーレイ" FontWeight="SemiBold" Margin="0,0,12,0" />
+                  <TextBlock Grid.Row="8" Grid.Column="0" Text="{l:Tr 'ロビーオーバーレイ'}" FontWeight="SemiBold" Margin="0,0,12,0" />
                   <TextBlock Grid.Row="8" Grid.Column="1" TextWrapping="Wrap"
-                             Text="ゲーム画面に重ねて表示するには、DbD 側を「ボーダーレスウィンドウ」または「ウィンドウ」表示にしてください（排他フルスクリーンでは前面に表示されません）" />
+                             Text="{l:Tr 'ゲーム画面に重ねて表示するには、DbD 側を「ボーダーレスウィンドウ」または「ウィンドウ」表示にしてください（排他フルスクリーンでは前面に表示されません）'}" />
                 </Grid>
               </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardBorderStyle}">
               <StackPanel>
-                <TextBlock Text="通信先・他ソフトとの注意点" FontSize="14" FontWeight="Bold" Margin="0,0,0,8" />
+                <TextBlock Text="{l:Tr '通信先・他ソフトとの注意点'}" FontSize="14" FontWeight="Bold" Margin="0,0,0,8" />
                 <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" LineHeight="19"
-                           Text="・補助機能の外部通信先：ip-ranges.amazonaws.com（AWS公式IP範囲）、freeipapi.com / ipwho.is / get.geojs.io（共有IP地域補完）、api.deadbyqueue.com（待ち時間表示）、UDP 53（1.1.1.1 / 8.8.8.8）と UDP 7770（起動時の回線計測）。オフライン時も基本の hosts 制限は動作します。&#x0a;・セキュリティソフト：hosts の書き換え保護機能がある場合は例外設定が必要になることがあります。&#x0a;・VPN / ExitLag 等：ゲーム通信を別経路へ中継するツールと併用すると接続先 IP が中継先になり、地域判定や推定 Ping が実際と異なる場合があります。" />
+                           Text="{l:Tr '・補助機能の外部通信先：ip-ranges.amazonaws.com（AWS公式IP範囲）、freeipapi.com / ipwho.is / get.geojs.io（共有IP地域補完）、api.deadbyqueue.com（待ち時間表示）、UDP 53（1.1.1.1 / 8.8.8.8）と UDP 7770（起動時の回線計測）。オフライン時も基本の hosts 制限は動作します。&#x0a;・セキュリティソフト：hosts の書き換え保護機能がある場合は例外設定が必要になることがあります。&#x0a;・VPN / ExitLag 等：ゲーム通信を別経路へ中継するツールと併用すると接続先 IP が中継先になり、地域判定や推定 Ping が実際と異なる場合があります。'}" />
               </StackPanel>
             </Border>
           </StackPanel>
@@ -237,9 +238,9 @@
     </TabControl>
 
     <DockPanel Grid.Row="1" Margin="0,12,0,0">
-      <TextBlock Text="※画面は通常権限、hosts 誘導・ETW 監視はバックグラウンド機能（LocalSystem）へ分離して安全に動作します（ゲーム本体・EAC へは一切触れません）。"
+      <TextBlock Text="{l:Tr '※画面は通常権限、hosts 誘導・ETW 監視はバックグラウンド機能（LocalSystem）へ分離して安全に動作します（ゲーム本体・EAC へは一切触れません）。'}"
                  FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
-      <Button DockPanel.Dock="Right" Content="閉じる" Click="Close_Click"
+      <Button DockPanel.Dock="Right" Content="{l:Tr '閉じる'}" Click="Close_Click"
               Style="{StaticResource PrimaryButtonStyle}" MinWidth="96" Margin="12,0,0,0" />
     </DockPanel>
   </Grid>

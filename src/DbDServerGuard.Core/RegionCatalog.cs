@@ -87,10 +87,16 @@ public sealed class RegionCatalog
         }
     }
 
+    private static readonly Lazy<RegionCatalog> BuiltIn = new(LoadBuiltIn);
+
+    /// <summary>内蔵の定義から、訳す前の地域名を返す。定義にないコードは null。</summary>
+    public static string? GetBuiltInSourceName(string? regionCode) =>
+        BuiltIn.Value.Regions.FirstOrDefault(r => string.Equals(r.Code, regionCode, StringComparison.OrdinalIgnoreCase))?.NameJa;
+
     private static RegionCatalog LoadBuiltIn()
     {
         using var stream = typeof(RegionCatalog).Assembly.GetManifestResourceStream(BuiltInResourceName)
-            ?? throw new InvalidOperationException("内蔵のリージョン定義が見つかりません。");
+            ?? throw new InvalidOperationException(L.T("内蔵のリージョン定義が見つかりません。"));
         using var reader = new StreamReader(stream);
         return Parse(reader.ReadToEnd());
     }
@@ -101,11 +107,11 @@ public sealed class RegionCatalog
     public static RegionCatalog Parse(string json)
     {
         var catalog = JsonSerializer.Deserialize<RegionCatalog>(json, JsonOptions)
-            ?? throw new InvalidDataException("regions.json の解析に失敗しました。");
+            ?? throw new InvalidDataException(L.T("regions.json の解析に失敗しました。"));
 
         if (catalog.Regions is null || catalog.Regions.Count == 0)
         {
-            throw new InvalidDataException("regions.json に有効なリージョンが定義されていません。");
+            throw new InvalidDataException(L.T("regions.json に有効なリージョンが定義されていません。"));
         }
 
         // JSON に null があると、型の宣言にかかわらず null が入る
@@ -114,7 +120,7 @@ public sealed class RegionCatalog
             catalog.AlwaysBlocked.All(r => r is not null && HasCodeAndHosts(r.Code, r.Hosts));
         if (!isValid)
         {
-            throw new InvalidDataException("regions.json に、code または hosts が正しくない項目があります。");
+            throw new InvalidDataException(L.T("regions.json に、code または hosts が正しくない項目があります。"));
         }
 
         return catalog;
@@ -229,28 +235,28 @@ public sealed class RegionCatalog
     }
 
     /// <summary>
-    /// リージョンコードから日本語表示名を取得する。
+    /// リージョンコードから、表示言語での名前とコードを取得する。
     /// </summary>
     public string GetDisplayName(string? regionCode)
     {
         if (string.IsNullOrWhiteSpace(regionCode))
         {
-            return "不明";
+            return L.T("不明");
         }
         var found = Regions.FirstOrDefault(r => string.Equals(r.Code, regionCode, StringComparison.OrdinalIgnoreCase));
-        return found is not null ? $"{found.NameJa} ({found.Code})" : regionCode;
+        return found is not null ? $"{L.T(found.NameJa)} ({found.Code})" : regionCode;
     }
 
     /// <summary>
-    /// リージョンコードから短い日本語名のみを取得する。
+    /// リージョンコードから、表示言語での短い名前のみを取得する。
     /// </summary>
     public string GetShortName(string? regionCode)
     {
         if (string.IsNullOrWhiteSpace(regionCode))
         {
-            return "不明";
+            return L.T("不明");
         }
         var found = Regions.FirstOrDefault(r => string.Equals(r.Code, regionCode, StringComparison.OrdinalIgnoreCase));
-        return found is not null ? found.NameJa : regionCode;
+        return found is not null ? L.T(found.NameJa) : regionCode;
     }
 }

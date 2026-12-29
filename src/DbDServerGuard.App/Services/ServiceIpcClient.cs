@@ -90,6 +90,10 @@ public sealed class ServiceIpcClient
         int timeoutMs = IpcConstants.DefaultTimeoutMs,
         CancellationToken cancellationToken = default)
     {
+        request.Language = L.Current.Language.Code;
+        request.PrimaryRegion = L.Regions.Primary;
+        request.BackupRegion = L.Regions.Backup;
+
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         cts.CancelAfter(timeoutMs);
 
@@ -132,14 +136,14 @@ public sealed class ServiceIpcClient
     {
         if (!GetNamedPipeServerProcessId(pipeHandle, out var serverPid) || serverPid == 0)
         {
-            throw new UnauthorizedAccessException("接続先パイプのサーバープロセス ID を確認できませんでした。");
+            throw new UnauthorizedAccessException(L.T("接続先パイプのサーバープロセス ID を確認できませんでした。"));
         }
 
         var expectedPid = TryGetRegisteredServiceProcessId(IpcConstants.ServiceName);
         if (expectedPid is null || expectedPid.Value == 0 || serverPid != expectedPid.Value)
         {
             throw new UnauthorizedAccessException(
-                $"接続先の名前付きパイプ（PID={serverPid}）が正規の {IpcConstants.ServiceName} プロセスと一致しません。");
+                L.F("接続先の名前付きパイプ（PID={0}）が正規の {1} プロセスと一致しません。", serverPid, IpcConstants.ServiceName));
         }
     }
 
@@ -203,8 +207,7 @@ public sealed class ServiceIpcClient
         {
             return null;
         }
-        return $"このフォルダに配置用ファイル（{string.Join(", ", missing)}）が不足しているためセットアップできません。\n" +
-               "配布用フォルダ（dist\\win-x64 など一式が入ったフォルダ）の DbDServerGuard.exe から起動してください。";
+        return L.F("このフォルダに配置用ファイル（{0}）が不足しているためセットアップできません。\n配布用フォルダ（dist\\win-x64 など一式が入ったフォルダ）の DbDServerGuard.exe から起動してください。", string.Join(", ", missing));
     }
 
     /// <summary>
@@ -263,7 +266,7 @@ public sealed class ServiceIpcClient
         }
 
         throw new FileNotFoundException(
-            $"サービス実行ファイル（{ServiceExeName}）が見つかりません。配布フォルダに同梱されているか確認してください。");
+            L.F("サービス実行ファイル（{0}）が見つかりません。配布フォルダに同梱されているか確認してください。", ServiceExeName));
     }
 
     /// <summary>管理操作の終了コードを解釈する。成功なら null、警告付き成功なら警告文を返し、失敗なら例外を投げる。</summary>
@@ -288,13 +291,13 @@ public sealed class ServiceIpcClient
         try
         {
             using var proc = Process.Start(psi)
-                ?? throw new InvalidOperationException("管理操作プロセスを起動できませんでした。");
+                ?? throw new InvalidOperationException(L.T("管理操作プロセスを起動できませんでした。"));
             await proc.WaitForExitAsync().ConfigureAwait(false);
             return InterpretAdminExitCode(proc.ExitCode);
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) // ERROR_CANCELLED（UAC キャンセル）
         {
-            throw new OperationCanceledException("管理者権限の承認がキャンセルされました。", ex);
+            throw new OperationCanceledException(L.T("管理者権限の承認がキャンセルされました。"), ex);
         }
     }
 

@@ -1,12 +1,13 @@
 <Window x:Class="DbDServerGuard.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DbDServerGuard - Dead by Daylight サーバー制御"
+        xmlns:l="clr-namespace:DbDServerGuard.App.Localization"
+        Title="{l:Tr 'DbDServerGuard - Dead by Daylight サーバー制御'}"
         Width="880" Height="740" MinWidth="780" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource AppBackgroundBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
-        FontFamily="Yu Gothic UI, Meiryo, Segoe UI"
+        FontFamily="{l:UiFont}"
         Closing="Window_Closing">
 
   <Grid Margin="14">
@@ -34,16 +35,16 @@
 
           <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
             <Border x:Name="StatusBadgeBorder" CornerRadius="6" Padding="10,4" Margin="0,0,10,0" Background="{DynamicResource MutedBadgeBgBrush}">
-              <TextBlock x:Name="StatusBadgeText" Text="状態確認中..." FontWeight="Bold" FontSize="13" />
+              <TextBlock x:Name="StatusBadgeText" Text="{l:Tr '状態確認中...'}" FontWeight="Bold" FontSize="13" />
             </Border>
             <StackPanel VerticalAlignment="Center">
-              <TextBlock x:Name="StatusSummaryText" Text="許可リージョン: なし" FontSize="13" FontWeight="SemiBold" />
-              <TextBlock x:Name="CurrentMatchBarText" Text="現在接続中: なし（DbD未検出）" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
+              <TextBlock x:Name="StatusSummaryText" Text="{l:Tr '許可リージョン: なし'}" FontSize="13" FontWeight="SemiBold" />
+              <TextBlock x:Name="CurrentMatchBarText" Text="{l:Tr '現在接続中: なし（DbD未検出）'}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
             </StackPanel>
           </StackPanel>
 
           <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-            <Button Content="しくみ・動作要件" Click="ShowHowItWorks_Click" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" FontSize="11.5" />
+            <Button Content="{l:Tr 'しくみ・動作要件'}" Click="ShowHowItWorks_Click" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" FontSize="11.5" />
           </StackPanel>
         </Grid>
 
@@ -58,9 +59,9 @@
             </Grid.RowDefinitions>
 
             <DockPanel Grid.Row="0" Margin="0,0,0,6">
-              <TextBlock Text="通信経路ステータス（リアルタイム）" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="{l:Tr '通信経路ステータス（リアルタイム）'}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
               <Border x:Name="NwServiceBadgeBorder" DockPanel.Dock="Right" CornerRadius="10" Padding="8,2" Background="{DynamicResource MutedBadgeBgBrush}">
-                <TextBlock x:Name="NwServiceBadgeText" Text="バックグラウンド機能: 確認中" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock x:Name="NwServiceBadgeText" Text="{l:Tr 'バックグラウンド機能: 確認中'}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
               </Border>
             </DockPanel>
 
@@ -79,9 +80,9 @@
                 <StackPanel>
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse x:Name="NwNodeGameDot" Width="7" Height="7" Fill="{DynamicResource TextSecondaryBrush}" Margin="0,0,5,0" />
-                    <TextBlock Text="DbD 本体" FontSize="11" FontWeight="Bold" />
+                    <TextBlock Text="{l:Tr 'DbD 本体'}" FontSize="11" FontWeight="Bold" />
                   </StackPanel>
-                  <TextBlock x:Name="NwNodeGameText" Text="待機中" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                  <TextBlock x:Name="NwNodeGameText" Text="{l:Tr '待機中'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                 </StackPanel>
               </Border>
 
@@ -94,9 +95,9 @@
                 <StackPanel>
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse x:Name="NwNodeHostsDot" Width="7" Height="7" Fill="{DynamicResource TextSecondaryBrush}" Margin="0,0,5,0" />
-                    <TextBlock Text="hosts 案内" FontSize="11" FontWeight="Bold" />
+                    <TextBlock Text="{l:Tr 'hosts 案内'}" FontSize="11" FontWeight="Bold" />
                   </StackPanel>
-                  <TextBlock x:Name="NwNodeHostsText" Text="OFF · 全地域" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                  <TextBlock x:Name="NwNodeHostsText" Text="{l:Tr 'OFF · 全地域'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                 </StackPanel>
               </Border>
 
@@ -109,9 +110,9 @@
                 <StackPanel>
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse x:Name="NwNodeServerDot" Width="7" Height="7" Fill="{DynamicResource TextSecondaryBrush}" Margin="0,0,5,0" />
-                    <TextBlock Text="接続先サーバー" FontSize="11" FontWeight="Bold" />
+                    <TextBlock Text="{l:Tr '接続先サーバー'}" FontSize="11" FontWeight="Bold" />
                   </StackPanel>
-                  <TextBlock x:Name="NwNodeServerText" Text="未接続" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                  <TextBlock x:Name="NwNodeServerText" Text="{l:Tr '未接続'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                 </StackPanel>
               </Border>
             </Grid>
@@ -128,11 +129,11 @@
         <Border x:Name="ServiceUnavailableBanner" Grid.Row="3" Visibility="Collapsed" Margin="0,10,0,0" Padding="10,8" CornerRadius="6" BorderThickness="1"
                 Background="{DynamicResource WarningBgBrush}" BorderBrush="{DynamicResource WarningBrush}">
           <DockPanel>
-            <Button x:Name="SetupServiceButton" DockPanel.Dock="Right" Content="バックグラウンド機能をセットアップ（初回のみ管理者承認）"
+            <Button x:Name="SetupServiceButton" DockPanel.Dock="Right" Content="{l:Tr 'バックグラウンド機能をセットアップ（初回のみ管理者承認）'}"
                     Click="SetupService_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="10,0,0,0" Padding="12,5" FontSize="12" VerticalAlignment="Center" />
             <TextBlock x:Name="ServiceUnavailableText" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="12"
                        Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center"
-                       Text="バックグラウンド機能に接続できません。初回セットアップを行うと、以降は UAC なしで自動誘導とロビー監視を利用できます。" />
+                       Text="{l:Tr 'バックグラウンド機能に接続できません。初回セットアップを行うと、以降は UAC なしで自動誘導とロビー監視を利用できます。'}" />
           </DockPanel>
         </Border>
       </Grid>
@@ -165,7 +166,7 @@
       </TabControl.Resources>
 
       <!-- タブ1: サーバー -->
-      <TabItem Header="サーバー">
+      <TabItem Header="{l:Tr 'サーバー'}">
         <Grid Margin="0,4,0,0">
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -173,7 +174,7 @@
             <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
 
-          <!-- 日本向け1クリックプリセット＆待ち時間 -->
+          <!-- 優先地域の1クリックプリセット＆待ち時間 -->
           <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
             <Grid>
               <Grid.ColumnDefinitions>
@@ -182,21 +183,21 @@
               </Grid.ColumnDefinitions>
 
               <StackPanel Grid.Column="0">
-                <TextBlock Text="日本向けワンクリック切替（hosts 制御・ソロ／パーティー共通で安全）" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,8" />
+                <TextBlock Text="{l:Tr '%primaryCountry%向けワンクリック切替（hosts 制御・ソロ／パーティー共通で安全）'}" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,8" />
                 <WrapPanel>
-                  <Button Content="東京のみ" Click="PresetTokyoOnly_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" />
-                  <Button Content="東京＋ソウル（過疎時）" Click="PresetTokyoSeoul_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
-                  <Button Content="すべて解除" Click="DisableAll_Click" Style="{StaticResource DangerButtonStyle}" />
+                  <Button Content="{l:Tr '%primary%のみ'}" Click="PresetPrimary_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" />
+                  <Button Content="{l:Tr '%primary%＋%backup%（過疎時）'}" Click="PresetPrimaryBackup_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
+                  <Button Content="{l:Tr 'すべて解除'}" Click="DisableAll_Click" Style="{StaticResource DangerButtonStyle}" />
                 </WrapPanel>
               </StackPanel>
 
               <Border Grid.Column="1" Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="8" Padding="12,8" VerticalAlignment="Center">
                 <StackPanel>
                   <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                    <TextBlock Text="Dead by Queue 待ち時間（東京）" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <Button Content="更新" Click="RefreshQueue_Click" Margin="8,0,0,0" Padding="6,1" FontSize="10.5" Style="{StaticResource SecondaryButtonStyle}" />
+                    <TextBlock Text="{l:Tr 'Dead by Queue 待ち時間（%primary%）'}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <Button Content="{l:Tr '更新'}" Click="RefreshQueue_Click" Margin="8,0,0,0" Padding="6,1" FontSize="10.5" Style="{StaticResource SecondaryButtonStyle}" />
                   </StackPanel>
-                  <TextBlock x:Name="TokyoQueueText" Text="キラー: 取得中...  /  サバイバー: 取得中..." FontSize="13" FontWeight="SemiBold" />
+                  <TextBlock x:Name="PrimaryQueueText" Text="{l:Tr 'キラー: 取得中...  /  サバイバー: 取得中...'}" FontSize="13" FontWeight="SemiBold" />
                 </StackPanel>
               </Border>
             </Grid>
@@ -210,7 +211,7 @@
                 <RowDefinition Height="*" />
               </Grid.RowDefinitions>
               <DockPanel Grid.Row="0" Margin="0,0,0,8">
-                <TextBlock Text="許可するリージョン（チェックした地域のみ接続許可）" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
+                <TextBlock Text="{l:Tr '許可するリージョン（チェックした地域のみ接続許可）'}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
                 <TextBlock x:Name="DbqUpdatedText" Text="" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
               </DockPanel>
               <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
@@ -248,17 +249,17 @@
 
           <!-- 下部適用ボタン -->
           <DockPanel Grid.Row="2" Margin="0,10,0,0">
-            <TextBlock x:Name="ActionHintText" Text="変更したら「選択した設定を適用」を押してください。" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+            <TextBlock x:Name="ActionHintText" Text="{l:Tr '変更したら「選択した設定を適用」を押してください。'}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-              <Button x:Name="ApplyButton" Content="選択した設定を適用" Click="ApplySelected_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" />
-              <Button Content="ブロック解除" Click="DisableAll_Click" Style="{StaticResource SecondaryButtonStyle}" />
+              <Button x:Name="ApplyButton" Content="{l:Tr '選択した設定を適用'}" Click="ApplySelected_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" />
+              <Button Content="{l:Tr 'ブロック解除'}" Click="DisableAll_Click" Style="{StaticResource SecondaryButtonStyle}" />
             </StackPanel>
           </DockPanel>
         </Grid>
       </TabItem>
 
       <!-- タブ2: マッチ履歴 -->
-      <TabItem Header="マッチ履歴">
+      <TabItem Header="{l:Tr 'マッチ履歴'}">
         <Grid Margin="0,4,0,0">
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -272,13 +273,13 @@
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <StackPanel Grid.Column="0">
-                <TextBlock Text="現在の接続・集計" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,4" />
-                <TextBlock x:Name="MatchDetailCurrentText" Text="現在、試合またはロビーへの接続は検知されていません。" FontSize="12.5" />
-                <TextBlock x:Name="MatchSummaryText" Text="指定リージョン通り率: 履歴なし" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                <TextBlock Text="{l:Tr '現在の接続・集計'}" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,4" />
+                <TextBlock x:Name="MatchDetailCurrentText" Text="{l:Tr '現在、試合またはロビーへの接続は検知されていません。'}" FontSize="12.5" />
+                <TextBlock x:Name="MatchSummaryText" Text="{l:Tr '指定リージョン通り率: 履歴なし'}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
               </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="不明を再判定" Click="RecheckUnknownHistory_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
-                <Button Content="履歴をクリア" Click="ClearHistory_Click" Style="{StaticResource SecondaryButtonStyle}" />
+                <Button Content="{l:Tr '不明を再判定'}" Click="RecheckUnknownHistory_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
+                <Button Content="{l:Tr '履歴をクリア'}" Click="ClearHistory_Click" Style="{StaticResource SecondaryButtonStyle}" />
               </StackPanel>
             </Grid>
           </Border>
@@ -307,12 +308,12 @@
                 </Style>
               </DataGrid.CellStyle>
               <DataGrid.Columns>
-                <DataGridTextColumn Header="開始時刻" Binding="{Binding StartedText}" Width="135" />
-                <DataGridTextColumn Header="時間" Binding="{Binding DurationText}" Width="75" />
-                <DataGridTextColumn Header="推定Ping" Binding="{Binding PingText}" Width="80" />
-                <DataGridTextColumn Header="リージョン" Binding="{Binding RegionText}" Width="180" />
-                <DataGridTextColumn Header="サーバーIP" Binding="{Binding ServerIp}" Width="135" />
-                <DataGridTextColumn Header="判定" Binding="{Binding CheckText}" Width="*" />
+                <DataGridTextColumn Header="{l:Tr '開始時刻'}" Binding="{Binding StartedText}" Width="135" />
+                <DataGridTextColumn Header="{l:Tr '時間'}" Binding="{Binding DurationText}" Width="75" />
+                <DataGridTextColumn Header="{l:Tr '推定Ping'}" Binding="{Binding PingText}" Width="80" />
+                <DataGridTextColumn Header="{l:Tr 'リージョン'}" Binding="{Binding RegionText}" Width="180" />
+                <DataGridTextColumn Header="{l:Tr 'サーバーIP'}" Binding="{Binding ServerIp}" Width="135" />
+                <DataGridTextColumn Header="{l:Tr '判定'}" Binding="{Binding CheckText}" Width="*" />
               </DataGrid.Columns>
             </DataGrid>
           </Border>
@@ -320,102 +321,104 @@
       </TabItem>
 
       <!-- タブ3: 設定・診断 -->
-      <TabItem Header="設定・診断">
+      <TabItem Header="{l:Tr '設定・診断'}">
         <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,4,0,0">
           <StackPanel>
             <!-- 自動解除＆海外警告設定 -->
             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
               <StackPanel>
-                <TextBlock Text="自動確認・切り忘れ防止・海外ロビー警告" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,8" />
+                <TextBlock Text="{l:Tr '自動確認・切り忘れ防止・海外ロビー警告'}" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,8" />
 
                 <CheckBox x:Name="StartupOnLogonCheckBox"
-                          Content="Windows起動時に自動でトレイ常駐する（通常権限・UAC確認なしで起動）"
+                          Content="{l:Tr 'Windows起動時に自動でトレイ常駐する（通常権限・UAC確認なしで起動）'}"
                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,2"
                           Checked="StartupOnLogonCheckBox_Changed" Unchecked="StartupOnLogonCheckBox_Changed" />
-                <TextBlock Text="※画面は通常権限のまま起動し、hosts 誘導・ETW 監視だけを Windows のバックグラウンド機能で安全に実行します。"
+                <TextBlock Text="{l:Tr '※画面は通常権限のまま起動し、hosts 誘導・ETW 監視だけを Windows のバックグラウンド機能で安全に実行します。'}"
                            Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="22,0,0,8" />
 
                 <CheckBox x:Name="PromptOnGameLaunchCheckBox"
-                          Content="DbDの起動を検知したら接続モード（東京のみ／東京＋ソウル等）の確認画面を自動で表示する（既定ON）"
+                          Content="{l:Tr 'DbDの起動を検知したら接続モード（%primary%のみ／%primary%＋%backup%等）の確認画面を自動で表示する（既定ON）'}"
                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,2"
                           Checked="SettingsOption_Changed" Unchecked="SettingsOption_Changed" />
-                <TextBlock Text="※すでにブロックが有効な場合は表示されません。起動時にワンクリックで接続先を選べます。"
+                <TextBlock Text="{l:Tr '※すでにブロックが有効な場合は表示されません。起動時にワンクリックで接続先を選べます。'}"
                            Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" Margin="22,0,0,8" />
 
                 <CheckBox x:Name="AutoDisableGameExitCheckBox"
-                          Content="DbDの終了を検知したら自動でブロックを解除する（既定ON）"
+                          Content="{l:Tr 'DbDの終了を検知したら自動でブロックを解除する（既定ON）'}"
                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,2"
                           Checked="SettingsOption_Changed" Unchecked="SettingsOption_Changed" />
-                <TextBlock Text="※DbD起動前にONにしてもすぐには解除されません。起動を確認したあと、終了して5秒経過した時点で自動解除します。"
+                <TextBlock Text="{l:Tr '※DbD起動前にONにしてもすぐには解除されません。起動を確認したあと、終了して5秒経過した時点で自動解除します。'}"
                            Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" Margin="22,0,0,8" />
 
                 <CheckBox x:Name="AutoDisableAppExitCheckBox"
-                          Content="このアプリを完全終了するときに自動でブロックを解除する"
+                          Content="{l:Tr 'このアプリを完全終了するときに自動でブロックを解除する'}"
                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10"
                           Checked="SettingsOption_Changed" Unchecked="SettingsOption_Changed" />
 
                 <CheckBox x:Name="WarnForeignLobbyCheckBox"
-                          Content="指定外の海外サーバーでロビーに入ったら試合開始前に通知で警告する（既定ON）"
+                          Content="{l:Tr '指定外の海外サーバーでロビーに入ったら試合開始前に通知で警告する（既定ON）'}"
                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6"
                           Checked="SettingsOption_Changed" Unchecked="SettingsOption_Changed" />
 
                 <CheckBox x:Name="WarnSoundCheckBox"
-                          Content="警告時にシステム音を鳴らす"
+                          Content="{l:Tr '警告時にシステム音を鳴らす'}"
                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="22,0,0,6"
                           Checked="SettingsOption_Changed" Unchecked="SettingsOption_Changed" />
 
                 <CheckBox x:Name="WarnUnknownRegionCheckBox"
-                          Content="リージョン不明（Global Accelerator等の可能性）のときも音・通知を出す（既定は画面の注意表示のみ）"
+                          Content="{l:Tr 'リージョン不明（Global Accelerator等の可能性）のときも音・通知を出す（既定は画面の注意表示のみ）'}"
                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="22,0,0,8"
                           Checked="SettingsOption_Changed" Unchecked="SettingsOption_Changed" />
 
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4" VerticalAlignment="Center">
                   <CheckBox x:Name="WarnHighPingCheckBox"
-                            Content="推定Pingが閾値以上なら韓国判定＆警告を出す（既定ON）"
+                            Content="{l:Tr '推定Pingが閾値以上なら%backupCountry%判定＆警告を出す（既定ON）'}"
                             Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
                             Checked="SettingsOption_Changed" Unchecked="SettingsOption_Changed" />
-                  <TextBlock Text="閾値:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="14,0,6,0" />
+                  <TextBlock Text="{l:Tr '閾値:'}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="14,0,6,0" />
                   <TextBox x:Name="HighPingThresholdTextBox" Width="52" Padding="6,3"
                            Background="{DynamicResource SurfaceElevatedBrush}"
                            Foreground="{DynamicResource TextPrimaryBrush}"
                            BorderBrush="{DynamicResource BorderBrushSubtle}"
                            VerticalContentAlignment="Center" LostFocus="HighPingThreshold_LostFocus" />
-                  <TextBlock Text="ms 以上" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                  <TextBlock Text="{l:Tr 'ms 以上'}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,0,0" />
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Margin="22,0,0,4" VerticalAlignment="Center">
                   <CheckBox x:Name="AutoPingThresholdCheckBox"
-                            Content="回線速度に合わせて閾値を自動調整する（起動時に東京・ソウルを実測 / 既定ON）"
+                            Content="{l:Tr '回線速度に合わせて閾値を自動調整する（起動時に%primary%・%backup%を実測 / 既定ON）'}"
                             Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
                             Checked="AutoPingThresholdCheckBox_Changed" Unchecked="AutoPingThresholdCheckBox_Changed" />
-                  <Button Content="今すぐ再計測" Click="CalibratePingNow_Click" Style="{StaticResource SecondaryButtonStyle}" Padding="8,2" FontSize="11" Margin="10,0,0,0" />
+                  <Button Content="{l:Tr '今すぐ再計測'}" Click="CalibratePingNow_Click" Style="{StaticResource SecondaryButtonStyle}" Padding="8,2" FontSize="11" Margin="10,0,0,0" />
                 </StackPanel>
                 <TextBlock x:Name="PingCalibrationStatusText"
-                           Text="回線自動計測: 未計測（起動時に自動計測します）"
+                           Text="{l:Tr '回線自動計測: 未計測（起動時に自動計測します）'}"
                            Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" Margin="44,0,0,8" />
 
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4" VerticalAlignment="Center">
                   <CheckBox x:Name="ShowLobbyOverlayCheckBox"
-                            Content="ロビー滞在中に画面隅へ透過オーバーレイで推定Pingを表示する（既定ON）"
+                            Content="{l:Tr 'ロビー滞在中に画面隅へ透過オーバーレイで推定Pingを表示する（既定ON）'}"
                             Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
                             Checked="SettingsOption_Changed" Unchecked="SettingsOption_Changed" />
-                  <TextBlock Text="位置:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="14,0,6,0" />
+                  <TextBlock Text="{l:Tr '位置:'}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="14,0,6,0" />
                   <ComboBox x:Name="OverlayPositionComboBox" Width="92" SelectionChanged="OverlayPositionComboBox_Changed">
-                    <ComboBoxItem Tag="TopRight" Content="右上" />
-                    <ComboBoxItem Tag="TopLeft" Content="左上" />
-                    <ComboBoxItem Tag="BottomRight" Content="右下" />
-                    <ComboBoxItem Tag="BottomLeft" Content="左下" />
+                    <ComboBoxItem Tag="TopRight" Content="{l:Tr '右上'}" />
+                    <ComboBoxItem Tag="TopLeft" Content="{l:Tr '左上'}" />
+                    <ComboBoxItem Tag="BottomRight" Content="{l:Tr '右下'}" />
+                    <ComboBoxItem Tag="BottomLeft" Content="{l:Tr '左下'}" />
                   </ComboBox>
                 </StackPanel>
-                <TextBlock Text="※クリックスルー＆フォーカス非奪取で動作し、試合開始（ロード後）やロビー離脱で自動的に消えます（DbDはボーダーレスウィンドウ推奨）。"
+                <TextBlock Text="{l:Tr '※クリックスルー＆フォーカス非奪取で動作し、試合開始（ロード後）やロビー離脱で自動的に消えます（DbDはボーダーレスウィンドウ推奨）。'}"
                            Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="22,0,0,10" />
 
                 <WrapPanel>
-                  <Button Content="オーバーレイをテスト表示（5秒）" Click="TestLobbyOverlay_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
-                  <Button Content="起動確認ダイアログをテスト" Click="TestLaunchPrompt_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
-                  <Button Content="警告音・通知をテスト" Click="TestWarning_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
-                  <CheckBox x:Name="DarkThemeCheckBox" Content="ダークテーマを使う" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="10,0,0,0"
+                  <Button Content="{l:Tr 'オーバーレイをテスト表示（5秒）'}" Click="TestLobbyOverlay_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
+                  <Button Content="{l:Tr '起動確認ダイアログをテスト'}" Click="TestLaunchPrompt_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
+                  <Button Content="{l:Tr '警告音・通知をテスト'}" Click="TestWarning_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
+                  <CheckBox x:Name="DarkThemeCheckBox" Content="{l:Tr 'ダークテーマを使う'}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="10,0,0,0"
                             Checked="ThemeCheckBox_Changed" Unchecked="ThemeCheckBox_Changed" />
+                  <TextBlock Text="言語 / 언어 / Language:" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="18,0,6,0" />
+                  <ComboBox x:Name="LanguageComboBox" Width="100" VerticalAlignment="Center" DisplayMemberPath="NativeName" SelectionChanged="LanguageComboBox_Changed" />
                 </WrapPanel>
               </StackPanel>
             </Border>
@@ -423,13 +426,13 @@
             <!-- 外部設定とバックグラウンド機能 -->
             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
               <StackPanel>
-                <TextBlock Text="外部設定とバックグラウンド機能" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,8" />
+                <TextBlock Text="{l:Tr '外部設定とバックグラウンド機能'}" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,8" />
                 <WrapPanel>
-                  <Button Content="regions.json を開く" Click="OpenRegionsJson_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4" />
-                  <Button Content="regions.json を再読み込み" Click="ReloadRegionsJson_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4" />
-                  <Button Content="バックグラウンド機能をセットアップ／更新" Click="SetupService_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4" />
-                  <Button Content="バックグラウンド機能を削除" Click="UninstallService_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4" />
-                  <Button Content="hosts を初期状態にリセット" Click="ResetHosts_Click" Style="{StaticResource DangerButtonStyle}" Margin="0,0,0,4" />
+                  <Button Content="{l:Tr 'regions.json を開く'}" Click="OpenRegionsJson_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4" />
+                  <Button Content="{l:Tr 'regions.json を再読み込み'}" Click="ReloadRegionsJson_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4" />
+                  <Button Content="{l:Tr 'バックグラウンド機能をセットアップ／更新'}" Click="SetupService_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4" />
+                  <Button Content="{l:Tr 'バックグラウンド機能を削除'}" Click="UninstallService_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4" />
+                  <Button Content="{l:Tr 'hosts を初期状態にリセット'}" Click="ResetHosts_Click" Style="{StaticResource DangerButtonStyle}" Margin="0,0,0,4" />
                 </WrapPanel>
               </StackPanel>
             </Border>
@@ -438,8 +441,8 @@
             <Border Style="{StaticResource CardBorderStyle}">
               <StackPanel>
                 <DockPanel Margin="0,0,0,8">
-                  <TextBlock Text="セルフチェック診断" FontWeight="Bold" FontSize="13.5" VerticalAlignment="Center" />
-                  <Button Content="今すぐ診断を実行" Click="RunDiagnostics_Click" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Right" />
+                  <TextBlock Text="{l:Tr 'セルフチェック診断'}" FontWeight="Bold" FontSize="13.5" VerticalAlignment="Center" />
+                  <Button Content="{l:Tr '今すぐ診断を実行'}" Click="RunDiagnostics_Click" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Right" />
                 </DockPanel>
                 <TextBox x:Name="DiagnosticsOutputBox"
                          IsReadOnly="True" TextWrapping="Wrap"
@@ -448,7 +451,7 @@
                          Foreground="{DynamicResource TextPrimaryBrush}"
                          BorderBrush="{DynamicResource BorderBrushSubtle}"
                          Padding="10" FontFamily="Consolas, Yu Gothic UI" FontSize="12"
-                         Text="「今すぐ診断を実行」を押すと、hosts の競合、0.0.0.0 への名前解決の実測、AWS 地域判定キャッシュ、監視状態を一括チェックします。" />
+                         Text="{l:Tr '「今すぐ診断を実行」を押すと、hosts の競合、0.0.0.0 への名前解決の実測、AWS 地域判定キャッシュ、監視状態を一括チェックします。'}" />
               </StackPanel>
             </Border>
 
@@ -456,12 +459,12 @@
             <Border Style="{StaticResource CardBorderStyle}" Margin="0,12,0,0">
               <StackPanel>
                 <DockPanel Margin="0,0,0,8">
-                  <TextBlock Text="動作要件（対応環境・注意点）" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
-                  <Button DockPanel.Dock="Right" Content="しくみ図・詳細を開く" Click="ShowHowItWorks_Click"
+                  <TextBlock Text="{l:Tr '動作要件（対応環境・注意点）'}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
+                  <Button DockPanel.Dock="Right" Content="{l:Tr 'しくみ図・詳細を開く'}" Click="ShowHowItWorks_Click"
                           Style="{StaticResource SecondaryButtonStyle}" Padding="10,3" FontSize="11.5" />
                 </DockPanel>
                 <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="19"
-                           Text="・OS / CPU：Windows 10（64bit・1607 以降）または Windows 11（64bit）x64 専用（32bit・ARM64・S モード・家庭用ゲーム機は非対応）&#x0a;・追加ソフト：不要（.NET 10 同梱・Npcap 不要） / 空き容量：約 300 MB 以上&#x0a;・権限：初回セットアップ・更新・削除時のみ管理者承認（UAC）が必要。普段の起動と自動起動は通常権限で動作&#x0a;・対応 DbD：Steam / Epic Games / Microsoft Store（Xbox PC）すべて自動対応（パス指定不要）&#x0a;・環境条件：IPv4 接続・OS 標準の hosts 名前解決が有効であること（ファイアウォール設定は変更しません）&#x0a;・画面表示：ロビーオーバーレイを使う場合は DbD を「ボーダーレスウィンドウ」または「ウィンドウ」表示にしてください&#x0a;・注意点：hosts 保護系セキュリティソフトは例外設定が必要な場合があります。VPN / ExitLag 等と併用すると地域判定や推定 Ping が実際と異なることがあります。" />
+                           Text="{l:Tr '・OS / CPU：Windows 10（64bit・1607 以降）または Windows 11（64bit）x64 専用（32bit・ARM64・S モード・家庭用ゲーム機は非対応）&#x0a;・追加ソフト：不要（.NET 10 同梱・Npcap 不要） / 空き容量：約 300 MB 以上&#x0a;・権限：初回セットアップ・更新・削除時のみ管理者承認（UAC）が必要。普段の起動と自動起動は通常権限で動作&#x0a;・対応 DbD：Steam / Epic Games / Microsoft Store（Xbox PC）すべて自動対応（パス指定不要）&#x0a;・環境条件：IPv4 接続・OS 標準の hosts 名前解決が有効であること（ファイアウォール設定は変更しません）&#x0a;・画面表示：ロビーオーバーレイを使う場合は DbD を「ボーダーレスウィンドウ」または「ウィンドウ」表示にしてください&#x0a;・注意点：hosts 保護系セキュリティソフトは例外設定が必要な場合があります。VPN / ExitLag 等と併用すると地域判定や推定 Ping が実際と異なることがあります。'}" />
               </StackPanel>
             </Border>
           </StackPanel>
@@ -471,10 +474,10 @@
 
     <!-- フッター -->
     <DockPanel Grid.Row="2" Margin="0,8,0,0">
-      <TextBlock x:Name="FooterMessageText" Text="準備完了（×ボタンでタスクトレイに常駐します）" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+      <TextBlock x:Name="FooterMessageText" Text="{l:Tr '準備完了（×ボタンでタスクトレイに常駐します）'}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
         <TextBlock Text="DbDServerGuard v1.1.0" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
-        <Button Content="アプリを完全終了" Click="ExplicitExitButton_Click" Padding="10,4" FontSize="11.5" Style="{StaticResource SecondaryButtonStyle}" />
+        <Button Content="{l:Tr 'アプリを完全終了'}" Click="ExplicitExitButton_Click" Padding="10,4" FontSize="11.5" Style="{StaticResource SecondaryButtonStyle}" />
       </StackPanel>
     </DockPanel>
   </Grid>

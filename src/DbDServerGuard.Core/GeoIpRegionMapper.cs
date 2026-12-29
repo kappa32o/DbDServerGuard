@@ -202,21 +202,46 @@ public static class GeoIpRegionMapper
     }
 
     /// <summary>
-    /// AWS GLOBAL プール等で東京（ap-northeast-1）と誤判定されたサーバーや不明サーバーについて、
-    /// ゲーム上の Ping が閾値以上の場合は韓国（ap-northeast-2）へ補正する。
-    /// すでに東京以外の海外リージョンと確定している場合はそのまま維持する。
+    /// AWS GLOBAL プール等で優先地域と誤判定されたサーバーや不明サーバーについて、
+    /// ゲーム上の Ping が閾値以上の場合は予備の地域へ補正する（日本優先なら 東京 → ソウル）。
+    /// すでにほかの海外リージョンと確定している場合はそのまま維持する。
+    ///
+    /// 韓国優先のときは逆向きも補正する。共有プールの IP はソウルにあっても GeoIP で日本と出ることがあり、
+    /// そのままではソウルの試合を海外サーバーと誤って警告するため、GeoIP だけが根拠で Ping が閾値未満なら
+    /// ソウルとみなす。AWS の公式情報で東京と分かった場合は補正しない。
     /// </summary>
+    /// <param name="regions">優先地域の組。省略時は日本優先。東京とソウル以外の組では補正しない。</param>
+    /// <param name="isGeoIpEstimate">検出した地域の根拠が GeoIP だけか。</param>
+    /// <param name="canDistinguishByPing">計測した Ping で両地域を見分けられる回線か。</param>
     public static (string? RegionCode, bool CorrectedByPing) ApplyPingRegionCorrection(
         string? detectedRegionCode,
         int? gamePingMs,
-        int highPingThresholdMs)
+        int highPingThresholdMs,
+        RegionPreference? regions = null,
+        bool isGeoIpEstimate = false,
+        bool canDistinguishByPing = true)
     {
+        regions ??= RegionPreference.JapanFirst;
+        if (!regions.CanIdentifyBackupByPing)
+        {
+            return (detectedRegionCode, false);
+        }
+
         if (gamePingMs.HasValue &&
             gamePingMs.Value >= highPingThresholdMs &&
             (string.IsNullOrWhiteSpace(detectedRegionCode) ||
-             string.Equals(detectedRegionCode, "ap-northeast-1", StringComparison.OrdinalIgnoreCase)))
+             regions.IsPrimary(detectedRegionCode)))
         {
-            return ("ap-northeast-2", true);
+            return (regions.Backup, true);
+        }
+
+        if (regions == RegionPreference.KoreaFirst &&
+            isGeoIpEstimate &&
+            canDistinguishByPing &&
+            gamePingMs < highPingThresholdMs &&
+            regions.IsBackup(detectedRegionCode))
+        {
+            return (regions.Primary, true);
         }
 
         return (detectedRegionCode, false);

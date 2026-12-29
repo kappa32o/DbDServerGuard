@@ -1,5 +1,6 @@
 using System.Media;
 using System.Windows;
+using DbDServerGuard.App.Services;
 using DbDServerGuard.Core;
 using WinForms = System.Windows.Forms;
 
@@ -10,12 +11,12 @@ public partial class MainWindow
 {
     private void UpdateLiveConnectionUi(LiveServerConnection? current, long now)
     {
-        var gameStateSuffix = _gameWatcher.IsGameRunning ? "DbD起動中" : "DbD未起動";
+        var gameStateSuffix = _gameWatcher.IsGameRunning ? L.T("DbD起動中") : L.T("DbD未起動");
 
         if (!_serviceConnected)
         {
-            CurrentMatchBarText.Text = $"現在接続中: バックグラウンド機能未接続（{gameStateSuffix}）";
-            MatchDetailCurrentText.Text = "バックグラウンド機能をセットアップすると、ロビー／試合の接続先と Ping を自動検知できます。";
+            CurrentMatchBarText.Text = L.F("現在接続中: バックグラウンド機能未接続（{0}）", gameStateSuffix);
+            MatchDetailCurrentText.Text = L.T("バックグラウンド機能をセットアップすると、ロビー／試合の接続先と Ping を自動検知できます。");
             LiveWarningBanner.Visibility = Visibility.Collapsed;
             _lobbyOverlay.HideIfNotPreview();
             UpdateNetworkDashboard();
@@ -24,8 +25,8 @@ public partial class MainWindow
 
         if (current is null && !_snifferRunning)
         {
-            CurrentMatchBarText.Text = $"⚠ 接続監視が停止中です。サービス側で再開を試みています（{gameStateSuffix}）";
-            MatchDetailCurrentText.Text = $"接続監視が停止しているため、海外ロビー警告は動作しません。{_snifferError}";
+            CurrentMatchBarText.Text = L.F("⚠ 接続監視が停止中です。サービス側で再開を試みています（{0}）", gameStateSuffix);
+            MatchDetailCurrentText.Text = L.F("接続監視が停止しているため、海外ロビー警告は動作しません。{0}", _snifferError);
             LiveWarningBanner.Visibility = Visibility.Collapsed;
             _lobbyOverlay.HideIfNotPreview();
             UpdateNetworkDashboard();
@@ -34,8 +35,8 @@ public partial class MainWindow
 
         if (current is null)
         {
-            CurrentMatchBarText.Text = $"現在接続中: なし（{gameStateSuffix}）";
-            MatchDetailCurrentText.Text = $"現在、試合またはロビーへの接続は検知されていません。（{gameStateSuffix}）";
+            CurrentMatchBarText.Text = L.F("現在接続中: なし（{0}）", gameStateSuffix);
+            MatchDetailCurrentText.Text = L.F("現在、試合またはロビーへの接続は検知されていません。（{0}）", gameStateSuffix);
             LiveWarningBanner.Visibility = Visibility.Collapsed;
             _lobbyOverlay.HideIfNotPreview();
             UpdateNetworkDashboard();
@@ -44,10 +45,7 @@ public partial class MainWindow
 
         var resolved = ResolveServerRegion(current.ServerIp, now);
         var gamePingMs = GamePing.FromMeasured(current.EstimatedPingMs);
-        var (regionCode, correctedByPing) = GeoIpRegionMapper.ApplyPingRegionCorrection(
-            resolved.RegionCode,
-            gamePingMs,
-            _settings.HighPingThresholdMs);
+        var (regionCode, correctedByPing) = CorrectRegionByPing(resolved, gamePingMs);
         var isGa = resolved.IsGlobalAccelerator;
         var usableFallbackLabel = !string.IsNullOrWhiteSpace(resolved.FallbackLocationLabel) &&
                                   !GeoIpRegionMapper.IsLikelyWhoisHqArtifact(resolved.FallbackLocationLabel, current.EstimatedPingMs)
@@ -58,24 +56,24 @@ public partial class MainWindow
                                   !isGa &&
                                   gamePingMs.HasValue &&
                                   gamePingMs.Value < _settings.HighPingThresholdMs;
-        var isTokyoAllowed = _lastStatus.AllowedRegions is null || _lastStatus.AllowedRegions.Contains("ap-northeast-1");
-        var isLikelyAllowedTokyoSharedPool = isLowPingSharedPool && isTokyoAllowed;
+        var isPrimaryAllowed = _lastStatus.AllowedRegions is null || _lastStatus.AllowedRegions.Any(L.Regions.IsPrimary);
+        var isLikelyAllowedPrimarySharedPool = isLowPingSharedPool && isPrimaryAllowed;
         var regionDisplay = regionCode is not null
-            ? _catalog.GetDisplayName(regionCode) + (correctedByPing ? " [Ping補正]" : "")
+            ? _catalog.GetDisplayName(regionCode) + (correctedByPing ? L.T(" [Ping補正]") : "")
             : usableFallbackLabel is not null
                 ? usableFallbackLabel
                 : isLowPingSharedPool
-                    ? "東京付近（Ping推定 / AWS共有）"
+                    ? L.T("%primary%付近（Ping推定 / AWS共有）")
                     : resolved.LookupPending
-                        ? "リージョン確認中..."
-                        : (isGa ? "不明（Global Accelerator 経由）" : "不明（AWS 共有プール）");
+                        ? L.T("リージョン確認中...")
+                        : (isGa ? L.T("不明（Global Accelerator 経由）") : L.T("不明（AWS 共有プール）"));
 
-        var phase = current.IsMatch ? "試合中" : (current.IsLikelyLobby ? "ロビー" : "試合移行");
+        var phase = current.IsMatch ? L.T("試合中") : (current.IsLikelyLobby ? L.T("ロビー") : L.T("試合移行"));
         var durationStr = DeadByQueueClient.FormatSecondsJa((int)current.DurationSeconds);
-        var pingPart = gamePingMs.HasValue ? $" / 推定Ping: {gamePingMs.Value}ms" : "";
+        var pingPart = gamePingMs.HasValue ? L.F(" / 推定Ping: {0}ms", gamePingMs.Value) : "";
 
-        CurrentMatchBarText.Text = $"現在接続中 [{phase}]: {regionDisplay}{pingPart} ({current.ServerIp}:{current.Port}) 経過 {durationStr}";
-        MatchDetailCurrentText.Text = $"[{phase}] {regionDisplay}{pingPart} | IP: {current.ServerIp}:{current.Port} | 経過: {durationStr}";
+        CurrentMatchBarText.Text = L.F("現在接続中 [{0}]: {1}{2} ({3}:{4}) 経過 {5}", phase, regionDisplay, pingPart, current.ServerIp, current.Port, durationStr);
+        MatchDetailCurrentText.Text = L.F("[{0}] {1}{2} | IP: {3}:{4} | 経過: {5}", phase, regionDisplay, pingPart, current.ServerIp, current.Port, durationStr);
 
         var connKey = $"{current.ServerIp}:{current.StartedUnixSeconds}";
         var protectionActive = _lastStatus.Health != ProtectionHealth.Disabled && _lastStatus.AllowedRegions is { Count: > 0 };
@@ -88,7 +86,7 @@ public partial class MainWindow
             LiveWarningBanner.Background = (System.Windows.Media.Brush)FindResource("DangerBgBrush");
             LiveWarningBanner.BorderBrush = (System.Windows.Media.Brush)FindResource("DangerBrush");
             LiveWarningBannerText.Foreground = (System.Windows.Media.Brush)FindResource("DangerBrush");
-            LiveWarningBannerText.Text = $"⚠ 指定外の海外サーバー「{regionDisplay}」{pingPart} に接続中です！ロビー段階ならペナルティなしで抜けられます。";
+            LiveWarningBannerText.Text = L.F("⚠ 指定外の海外サーバー「{0}」{1} に接続中です！ロビー段階ならペナルティなしで抜けられます。", regionDisplay, pingPart);
 
             if (_settings.WarnOnForeignLobby && _lastWarnedConnectionKey != connKey)
             {
@@ -103,7 +101,7 @@ public partial class MainWindow
             LiveWarningBanner.Background = (System.Windows.Media.Brush)FindResource("DangerBgBrush");
             LiveWarningBanner.BorderBrush = (System.Windows.Media.Brush)FindResource("DangerBrush");
             LiveWarningBannerText.Foreground = (System.Windows.Media.Brush)FindResource("DangerBrush");
-            LiveWarningBannerText.Text = $"⚠ 高Pingロビーを検知（推定 {pingVal}ms / 閾値 {_settings.HighPingThresholdMs}ms 以上）！判定は「{regionDisplay}」ですが韓国・海外サーバーの可能性があります。";
+            LiveWarningBannerText.Text = L.F("⚠ 高Pingロビーを検知（推定 {0}ms / 閾値 {1}ms 以上）！判定は「{2}」ですが%backupCountry%・海外サーバーの可能性があります。", pingVal, _settings.HighPingThresholdMs, regionDisplay);
 
             if (_lastHighPingWarnedKey != connKey)
             {
@@ -111,15 +109,15 @@ public partial class MainWindow
                 TriggerHighPingAlert(pingVal, regionDisplay);
             }
         }
-        else if (protectionActive && regionCode is null && !isLikelyAllowedTokyoSharedPool && !resolved.LookupPending && current.DurationSeconds >= 4)
+        else if (protectionActive && regionCode is null && !isLikelyAllowedPrimarySharedPool && !resolved.LookupPending && current.DurationSeconds >= 4)
         {
             LiveWarningBanner.Visibility = Visibility.Visible;
             LiveWarningBanner.Background = (System.Windows.Media.Brush)FindResource("WarningBgBrush");
             LiveWarningBanner.BorderBrush = (System.Windows.Media.Brush)FindResource("WarningBrush");
             LiveWarningBannerText.Foreground = (System.Windows.Media.Brush)FindResource("WarningBrush");
             LiveWarningBannerText.Text = isGa
-                ? "注意: AWS Global Accelerator 経由のため接続先リージョンを特定できません（裏側で海外サーバーに繋がる場合があります）。"
-                : $"注意: 接続先サーバーのリージョンを特定できませんでした（{regionDisplay}）。";
+                ? L.T("注意: AWS Global Accelerator 経由のため接続先リージョンを特定できません（裏側で海外サーバーに繋がる場合があります）。")
+                : L.F("注意: 接続先サーバーのリージョンを特定できませんでした（{0}）。", regionDisplay);
 
             if (_settings.WarnOnForeignLobby && _settings.WarnOnUnknownRegion && _lastWarnedConnectionKey != connKey)
             {
@@ -139,28 +137,28 @@ public partial class MainWindow
             if (isOutsideAllowed)
             {
                 severity = OverlaySeverity.Danger;
-                subHint = "指定外の海外サーバー（ロビー抜け推奨）";
+                subHint = L.T("指定外の海外サーバー（ロビー抜け推奨）");
             }
             else if (isHighPing)
             {
                 severity = OverlaySeverity.Danger;
-                subHint = $"高Ping（{_settings.HighPingThresholdMs}ms以上・韓国/海外鯖の可能性）";
+                subHint = L.F("高Ping（{0}ms以上・%backupCountry%/海外鯖の可能性）", _settings.HighPingThresholdMs);
             }
             else if (!gamePingMs.HasValue)
             {
                 severity = OverlaySeverity.Info;
                 if (current.DurationSeconds >= 6 && current.TotalSentPackets == 0)
                 {
-                    subHint = "送信パケット未検知（Ping計測不可）";
+                    subHint = L.T("送信パケット未検知（Ping計測不可）");
                 }
                 else
                 {
-                    subHint = $"ハンドシェイク計測中（S:{current.TotalSentPackets} / R:{current.TotalReceivedPackets}）";
+                    subHint = L.F("ハンドシェイク計測中（S:{0} / R:{1}）", current.TotalSentPackets, current.TotalReceivedPackets);
                 }
             }
             else if (regionCode is null)
             {
-                if (isLikelyAllowedTokyoSharedPool)
+                if (isLikelyAllowedPrimarySharedPool)
                 {
                     severity = OverlaySeverity.Ok;
                     subHint = null;
@@ -169,8 +167,8 @@ public partial class MainWindow
                 {
                     severity = OverlaySeverity.Warning;
                     subHint = isLowPingSharedPool
-                        ? "東京付近と推定（許可リージョン設定を確認）"
-                        : "地域未特定（AWS 共有プール · Ping確認推奨）";
+                        ? L.T("%primary%付近と推定（許可リージョン設定を確認）")
+                        : L.T("地域未特定（AWS 共有プール · Ping確認推奨）");
                 }
             }
             else
@@ -194,8 +192,8 @@ public partial class MainWindow
             ? _catalog.GetShortName(regionCode)
             : (usableFallbackLabel is not null
                 ? usableFallbackLabel
-                : (isLowPingSharedPool ? "東京付近(推定)" : (resolved.LookupPending ? "確認中" : "不明")));
-        var isUnknownAlert = protectionActive && regionCode is null && !isLikelyAllowedTokyoSharedPool && !resolved.LookupPending && current.DurationSeconds >= 4;
+                : (isLowPingSharedPool ? L.T("%primary%付近(推定)") : (resolved.LookupPending ? L.T("確認中") : L.T("不明"))));
+        var isUnknownAlert = protectionActive && regionCode is null && !isLikelyAllowedPrimarySharedPool && !resolved.LookupPending && current.DurationSeconds >= 4;
         UpdateNetworkDashboard(
             phase,
             shortRegion,
@@ -205,6 +203,19 @@ public partial class MainWindow
             isUnknownAlert);
     }
 
+    /// <summary>GeoIP などで取り違えやすい優先地域と予備地域を、Ping で補正する。</summary>
+    private (string? RegionCode, bool CorrectedByPing) CorrectRegionByPing(ResolvedServerInfo resolved, int? gamePingMs)
+    {
+        var backupPing = GamePing.FromMeasured(_settings.MeasuredBackupPingMs);
+        return GeoIpRegionMapper.ApplyPingRegionCorrection(
+            resolved.RegionCode,
+            gamePingMs,
+            _settings.HighPingThresholdMs,
+            L.Regions,
+            resolved.IsGeoIpEstimate,
+            canDistinguishByPing: backupPing is null || backupPing >= _settings.HighPingThresholdMs);
+    }
+
     private void TriggerForeignLobbyAlert(string regionDisplay, bool isUnknown)
     {
         if (_settings.WarnSoundEnabled)
@@ -212,10 +223,10 @@ public partial class MainWindow
             try { SystemSounds.Exclamation.Play(); } catch { }
         }
 
-        var title = isUnknown ? "リージョン不明のサーバーを検知" : "海外サーバーのロビーを検知！";
+        var title = isUnknown ? L.T("リージョン不明のサーバーを検知") : L.T("海外サーバーのロビーを検知！");
         var body = isUnknown
-            ? $"{regionDisplay} に接続しました。念のためPingを確認してください。"
-            : $"指定外の「{regionDisplay}」に接続しました。試合開始前ならロビー抜けで安全に回避できます。";
+            ? L.F("{0} に接続しました。念のためPingを確認してください。", regionDisplay)
+            : L.F("指定外の「{0}」に接続しました。試合開始前ならロビー抜けで安全に回避できます。", regionDisplay);
         ShowTrayBalloon(title, body, WinForms.ToolTipIcon.Warning);
     }
 
@@ -227,14 +238,14 @@ public partial class MainWindow
         }
 
         ShowTrayBalloon(
-            $"高Pingロビーを検知（推定 {pingMs} ms）",
-            $"閾値（{_settings.HighPingThresholdMs}ms）以上です（判定: {regionDisplay}）。韓国・海外サーバーの可能性があるため、必要なら試合開始前に抜けてください。",
+            L.F("高Pingロビーを検知（推定 {0} ms）", pingMs),
+            L.F("閾値（{0}ms）以上です（判定: {1}）。%backupCountry%・海外サーバーの可能性があるため、必要なら試合開始前に抜けてください。", _settings.HighPingThresholdMs, regionDisplay),
             WinForms.ToolTipIcon.Warning);
     }
 
     private void TestWarning_Click(object sender, RoutedEventArgs e)
     {
-        TriggerForeignLobbyAlert("香港 (ap-east-1) [テスト]", isUnknown: false);
-        SetFooter("海外ロビー警告のテスト通知を送信しました。");
+        TriggerForeignLobbyAlert(L.F("{0} [テスト]", _catalog.GetDisplayName("ap-east-1")), isUnknown: false);
+        SetFooter(L.T("海外ロビー警告のテスト通知を送信しました。"));
     }
 }

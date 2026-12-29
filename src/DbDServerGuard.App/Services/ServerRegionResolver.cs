@@ -10,7 +10,11 @@ public sealed record ResolvedServerInfo(
     string? RegionCode,
     string? FallbackLocationLabel,
     bool IsGlobalAccelerator,
-    bool LookupPending);
+    bool LookupPending)
+{
+    /// <summary>地域の根拠が GeoIP だけか。GeoIP の結果にだけ地名が付き、AWS 公式リストと逆引き DNS には付かない。</summary>
+    public bool IsGeoIpEstimate => RegionCode is not null && FallbackLocationLabel is not null;
+}
 
 /// <summary>
 /// ゲームサーバーIPからAWSリージョンを多段階で特定するリゾルバ。
