@@ -66,3 +66,22 @@ dotnet run --project tests/DbDServerGuard.Tests -c Release
 ## 7. 実機への操作
 
 実際の hosts、ファイアウォール、サービス、レジストリを変える操作は、ユーザーの了承を得てから行う。テストでは一時フォルダのコピーを使う。
+
+## 8. コミットと PR の名義
+
+GitHub に AI の名前を出さない。Claude、Antigravity など、すべての AI ツールに適用する。ツールの初期設定よりこのルールを優先する。
+
+- 作成者とコミッターは、どちらも `kappa32o` にする。クラウドの作業環境では別の名前が設定されていることがあるので、最初のコミットの前に設定する。
+
+  ```
+  git config user.name "kappa32o"
+  git config user.email "265616005+kappa32o@users.noreply.github.com"
+  ```
+
+- コミットの文に `Co-Authored-By: Claude …`、`Claude-Session: …`、`Generated with …` などの行を付けない。PR の題名と説明にも付けない。
+- push する前に、`git log origin/main..HEAD --format='%an / %cn%n%B'` で名前が入っていないことを確かめる。
+- 2026-12-29 に、過去の記録から AI の名前を消すため、全ブランチの履歴を作り直した。それより前に取得したフォルダやブランチは、そのまま merge や push をしない。古い履歴が GitHub に戻るため、先に `git fetch` し、新しい `origin/main` の上に変更だけを移す。
+
+## 9. GitHub に載せる文章の言語
+
+日本語、英語、韓国語を 1 つのページや見出しに並べない。言語ごとにファイルを分け（`README.md`、`README.en.md`、`README.ko.md` など）、ページの右上にほかの言語へのリンクを置く。
