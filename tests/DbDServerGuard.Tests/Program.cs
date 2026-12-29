@@ -332,6 +332,7 @@ Test("AppSettings: 初回デフォルト値とJSON保存・読込の往復", () 
 });
 
 DbDServerGuard.Tests.RegressionTests.RunAll(Test, catalog);
+DbDServerGuard.Tests.NearestRegionTests.RunAll(Test, catalog);
 DbDServerGuard.Tests.SecurityTests.RunAll(Test);
 DbDServerGuard.Tests.PrivilegeSeparationTests.RunAll(Test, catalog);
 
