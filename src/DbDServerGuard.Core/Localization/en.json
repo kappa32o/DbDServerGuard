@@ -395,7 +395,7 @@
   "内蔵のリージョン定義が見つかりません。": "The built-in region list was not found.",
   "regions.json の解析に失敗しました。": "Couldn't read regions.json.",
   "regions.json に有効なリージョンが定義されていません。": "regions.json has no valid regions.",
-  "regions.json に、code または hosts が正しくない項目があります。": "regions.json has an entry with an invalid code or hosts value.",
+  "regions.json に、code・nameJa・group・hosts のどれかが正しくない項目があります。": "regions.json has an entry with an invalid code, nameJa, group, or hosts value.",
   "リパースポイント（リンク）を含むフォルダへの操作は拒否されました: {0}": "Refused to work on a folder that contains a reparse point (link): {0}",
   "リパースポイント（リンク）への操作は拒否されました: {0}": "Refused to work on a reparse point (link): {0}",
   "リパースポイント（リンク）を含むフォルダへの書き込みは拒否されました: {0}": "Refused to write to a folder that contains a reparse point (link): {0}",

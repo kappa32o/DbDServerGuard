@@ -17,7 +17,7 @@ public static class IpcConstants
     public const string PipeName = "DbDServerGuard_Service_v1";
     public const string ServiceName = "DbDServerGuardService";
     public const string ServiceDisplayName = "DbDServerGuard Protection Service";
-    public const string ServiceVersion = "1.1.0-svc5";
+    public const string ServiceVersion = "1.1.0-svc6";
     public const int MaxMessageBytes = 64 * 1024;
     public const int DefaultTimeoutMs = 5_000;
     public const int ApplyTimeoutMs = 25_000;
@@ -145,7 +145,7 @@ public static class IpcCommands
     public const string GetStatus = "GetStatus";
     public const string Apply = "Apply";
     public const string DisableAll = "DisableAll";
-    public const string DrainTrafficSamples = "DrainTrafficSamples";
+    public const string ReadTrafficTotals = "ReadTrafficTotals";
     public const string RunDiagnostics = "RunDiagnostics";
     public const string RefreshAwsRanges = "RefreshAwsRanges";
     public const string LookupAwsIps = "LookupAwsIps";
@@ -225,12 +225,14 @@ public sealed class ServiceStatusDto
     }
 }
 
-public sealed class TrafficSampleDto
+/// <summary>接続先ごとの累計。増えた分は、画面側の <see cref="TrafficDeltaReader"/> が求める。</summary>
+public sealed class TrafficTotalDto
 {
     public string ServerIp { get; set; } = string.Empty;
     public ushort Port { get; set; }
-    public int SentPackets { get; set; }
-    public int ReceivedPackets { get; set; }
+    public long StreamId { get; set; }
+    public long SentPackets { get; set; }
+    public long ReceivedPackets { get; set; }
     public int? EstimatedPingMs { get; set; }
     public string? AwsRegion { get; set; }
     public bool IsGlobalAccelerator { get; set; }
@@ -238,7 +240,7 @@ public sealed class TrafficSampleDto
 
 public sealed class TrafficBatchDto
 {
-    public List<TrafficSampleDto> Samples { get; set; } = new();
+    public List<TrafficTotalDto> Totals { get; set; } = new();
     public bool SnifferRunning { get; set; }
     public string SnifferBackend { get; set; } = "ETW";
     public string? SnifferError { get; set; }
