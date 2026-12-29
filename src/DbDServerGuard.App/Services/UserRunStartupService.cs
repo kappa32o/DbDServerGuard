@@ -47,11 +47,11 @@ public sealed class UserRunStartupService
 
         if (!LocalPathValidator.IsSafeLocalPath(target, requireExeExtension: true) || !File.Exists(target))
         {
-            throw new InvalidOperationException("自動起動に登録する実行ファイルが見つかりません。");
+            throw new InvalidOperationException(L.T("自動起動に登録する実行ファイルが見つかりません。"));
         }
 
         using var key = Registry.CurrentUser.CreateSubKey(RunRegistryPath, writable: true)
-            ?? throw new InvalidOperationException("スタートアップ用レジストリキーを開けませんでした。");
+            ?? throw new InvalidOperationException(L.T("スタートアップ用レジストリキーを開けませんでした。"));
         key.SetValue(ValueName, BuildCommandLine(Path.GetFullPath(target!)), RegistryValueKind.String);
     }
 

@@ -13,7 +13,7 @@ namespace DbDServerGuard.App;
 /// </summary>
 public partial class MainWindow
 {
-    private const string StartupDialogTitle = "自動起動・バックグラウンド機能";
+    private static string StartupDialogTitle => L.T("自動起動・バックグラウンド機能");
 
     private async Task HandleFirstRunPromptAsync()
     {
@@ -30,7 +30,7 @@ public partial class MainWindow
             if (dlg.ShowDialog() != true)
             {
                 MarkStartupPromptShown();
-                SetFooter("セットアップは後回しにしました（上部のボタンからいつでも実行できます）。");
+                SetFooter(L.T("セットアップは後回しにしました（上部のボタンからいつでも実行できます）。"));
                 return;
             }
 
@@ -54,7 +54,7 @@ public partial class MainWindow
         if (startupDlg.ShowDialog() != true)
         {
             MarkStartupPromptShown();
-            SetFooter("自動常駐はオフのまま開始しました（後から「設定・診断」タブで有効化できます）。");
+            SetFooter(L.T("自動常駐はオフのまま開始しました（後から「設定・診断」タブで有効化できます）。"));
             return;
         }
 
@@ -99,13 +99,13 @@ public partial class MainWindow
     private void DisableStartup()
     {
         _startupService.Disable();
-        SetFooter("Windows起動時の自動トレイ常駐（通常権限）を解除しました。");
+        SetFooter(L.T("Windows起動時の自動トレイ常駐（通常権限）を解除しました。"));
     }
 
     private void EnableStartup()
     {
         _startupService.Enable();
-        SetFooter("Windows起動時の自動トレイ常駐を登録しました（次回ログオン時から UAC なしで自動起動）。");
+        SetFooter(L.T("Windows起動時の自動トレイ常駐を登録しました（次回ログオン時から UAC なしで自動起動）。"));
     }
 
     private async void SetupService_Click(object sender, RoutedEventArgs e)
@@ -121,14 +121,14 @@ public partial class MainWindow
     private async Task<bool> RunServiceSetupAsync(bool? enableAutoStartAfterInstall)
     {
         SetupServiceButton.IsEnabled = false;
-        SetFooter("バックグラウンド機能をセットアップしています（管理者承認ダイアログを確認してください）...");
+        SetFooter(L.T("バックグラウンド機能をセットアップしています（管理者承認ダイアログを確認してください）..."));
         try
         {
             var warning = await ServiceIpcClient.RunElevatedInstallAsync(AppContext.BaseDirectory);
             _serviceConnected = true;
             UpdateServiceAvailabilityUi();
             await RefreshObservedStatusAsync();
-            SetFooter("バックグラウンド機能のセットアップと起動が完了しました。");
+            SetFooter(L.T("バックグラウンド機能のセットアップと起動が完了しました。"));
             ShowAdminWarning(warning);
 
             if (enableAutoStartAfterInstall == true)
@@ -157,34 +157,40 @@ public partial class MainWindow
                 File.Exists(ServiceIpcClient.InstalledUiExecutable))
             {
                 MarkStartupPromptShown();
-                var psi = new ProcessStartInfo(ServiceIpcClient.InstalledUiExecutable)
-                {
-                    UseShellExecute = false,
-                    WorkingDirectory = ServiceIpcClient.ProgramFilesDirectory,
-                };
-                psi.ArgumentList.Add(App.WaitForExitArgument);
-                psi.ArgumentList.Add(Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
-                using var launched = Process.Start(psi);
+                StartReplacementInstance(ServiceIpcClient.InstalledUiExecutable);
 
-                _ = Dispatcher.InvokeAsync(ExplicitExitAsync);
+                _ = Dispatcher.InvokeAsync(() => ExplicitExitAsync());
             }
             return true;
         }
         catch (OperationCanceledException)
         {
-            SetFooter("バックグラウンド機能のセットアップがキャンセルされました。");
+            SetFooter(L.T("バックグラウンド機能のセットアップがキャンセルされました。"));
             return false;
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show($"セットアップに失敗しました:\n{ex.Message}", StartupDialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
-            SetFooter($"セットアップ失敗: {ex.Message}");
+            System.Windows.MessageBox.Show(L.F("セットアップに失敗しました:\n{0}", ex.Message), StartupDialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+            SetFooter(L.F("セットアップ失敗: {0}", ex.Message));
             return false;
         }
         finally
         {
             SetupServiceButton.IsEnabled = true;
         }
+    }
+
+    /// <summary>このアプリの終了を待ってから立ち上がる、次のアプリを起動する。</summary>
+    private static void StartReplacementInstance(string executable)
+    {
+        var psi = new ProcessStartInfo(executable)
+        {
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetDirectoryName(executable) ?? AppContext.BaseDirectory,
+        };
+        psi.ArgumentList.Add(App.WaitForExitArgument);
+        psi.ArgumentList.Add(Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
+        using var launched = Process.Start(psi);
     }
 
     /// <summary>管理操作は成功したが確認できなかった点があるとき、見落とさないようダイアログで伝える。</summary>
@@ -199,9 +205,7 @@ public partial class MainWindow
     private async void UninstallService_Click(object sender, RoutedEventArgs e)
     {
         var answer = System.Windows.MessageBox.Show(
-            "サーバー優先設定（hosts）を通常モードへ戻し、\n" +
-            "バックグラウンド機能（DbDServerGuardService）と自動起動登録を削除します。\n\n" +
-            "実行しますか？（管理者承認が必要です）",
+            L.T("サーバー優先設定（hosts）を通常モードへ戻し、\nバックグラウンド機能（DbDServerGuardService）と自動起動登録を削除します。\n\n実行しますか？（管理者承認が必要です）"),
             StartupDialogTitle,
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
@@ -210,7 +214,7 @@ public partial class MainWindow
             return;
         }
 
-        SetFooter("バックグラウンド機能をアンインストールしています...");
+        SetFooter(L.T("バックグラウンド機能をアンインストールしています..."));
         try
         {
             var warning = await ServiceIpcClient.RunElevatedUninstallAsync();
@@ -224,17 +228,17 @@ public partial class MainWindow
             _serviceVersionComparison = ServiceVersionComparison.Match;
             _connectedServiceVersion = null;
             UpdateServiceAvailabilityUi();
-            SetFooter("バックグラウンド機能と自動起動登録を削除しました（hosts も通常モードへ戻しました）。");
+            SetFooter(L.T("バックグラウンド機能と自動起動登録を削除しました（hosts も通常モードへ戻しました）。"));
             ShowAdminWarning(warning);
         }
         catch (OperationCanceledException)
         {
-            SetFooter("アンインストールがキャンセルされました。");
+            SetFooter(L.T("アンインストールがキャンセルされました。"));
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show($"サービスの削除に失敗しました:\n{ex.Message}", StartupDialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
-            SetFooter($"サービス削除失敗: {ex.Message}");
+            System.Windows.MessageBox.Show(L.F("サービスの削除に失敗しました:\n{0}", ex.Message), StartupDialogTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+            SetFooter(L.F("サービス削除失敗: {0}", ex.Message));
         }
     }
 }

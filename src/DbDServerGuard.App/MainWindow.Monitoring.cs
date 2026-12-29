@@ -48,20 +48,20 @@ public partial class MainWindow
                     {
                         ApplyServiceStatusDto(resp.Status);
                         SetFooter(string.IsNullOrWhiteSpace(resp.Warning)
-                            ? "DbDの終了を検知したため、通常モードへ自動解除しました。"
-                            : $"DbDの終了を検知して hosts を自動解除しました（注意: {resp.Warning}）");
-                        ShowTrayBalloon("自動解除しました", "DbDの終了を検知したため、hosts を元に戻しました。", WinForms.ToolTipIcon.Info);
+                            ? L.T("DbDの終了を検知したため、通常モードへ自動解除しました。")
+                            : L.F("DbDの終了を検知して hosts を自動解除しました（注意: {0}）", resp.Warning));
+                        ShowTrayBalloon(L.T("自動解除しました"), L.T("DbDの終了を検知したため、hosts を元に戻しました。"), WinForms.ToolTipIcon.Info);
                     }
                     else
                     {
                         await RefreshObservedStatusAsync();
-                        SetFooter($"DbD終了時の自動解除でエラーが発生しました: {resp.Error}");
+                        SetFooter(L.F("DbD終了時の自動解除でエラーが発生しました: {0}", resp.Error));
                     }
                 }
                 catch (Exception ex)
                 {
                     await RefreshObservedStatusAsync();
-                    SetFooter($"DbD終了時の自動解除に失敗: {ex.Message}");
+                    SetFooter(L.F("DbD終了時の自動解除に失敗: {0}", ex.Message));
                 }
             }
 

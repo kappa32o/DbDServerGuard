@@ -58,7 +58,7 @@ public static class HostsBlockEngine
             {
                 if (!RegionCatalog.IsValidAllowedHost(host))
                 {
-                    throw new InvalidDataException($"許可されていないホスト名が含まれているため hosts 生成を中止しました: {host}");
+                    throw new InvalidDataException(L.F("許可されていないホスト名が含まれているため hosts 生成を中止しました: {0}", host));
                 }
                 sb.Append(isAllowed ? "#        " : "0.0.0.0  ");
                 sb.Append(host);
@@ -73,7 +73,7 @@ public static class HostsBlockEngine
             {
                 if (!RegionCatalog.IsValidAllowedHost(host))
                 {
-                    throw new InvalidDataException($"許可されていないホスト名が含まれているため hosts 生成を中止しました: {host}");
+                    throw new InvalidDataException(L.F("許可されていないホスト名が含まれているため hosts 生成を中止しました: {0}", host));
                 }
                 sb.Append("0.0.0.0  ");
                 sb.Append(host);
@@ -294,8 +294,7 @@ public static class HostsBlockEngine
         if (count is not (0 or 2))
         {
             throw new InvalidDataException(
-                $"hosts の管理マーカーが {count} 個あり、管理範囲を特定できないため変更を中止しました。" +
-                $"hosts を開いて「{Marker}」の行と、その間の不要な行を手動で整理してください。");
+                L.F("hosts の管理マーカーが {0} 個あり、管理範囲を特定できないため変更を中止しました。hosts を開いて「{1}」の行と、その間の不要な行を手動で整理してください。", count, Marker));
         }
     }
 

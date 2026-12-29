@@ -17,7 +17,7 @@ public static class IpcConstants
     public const string PipeName = "DbDServerGuard_Service_v1";
     public const string ServiceName = "DbDServerGuardService";
     public const string ServiceDisplayName = "DbDServerGuard Protection Service";
-    public const string ServiceVersion = "1.1.0-svc3";
+    public const string ServiceVersion = "1.1.0-svc4";
     public const int MaxMessageBytes = 64 * 1024;
     public const int DefaultTimeoutMs = 5_000;
     public const int ApplyTimeoutMs = 25_000;
@@ -101,7 +101,7 @@ public static class IpcConstants
 
 /// <summary>
 /// 都度 UAC で実行されるサービス管理操作（--install / --uninstall / --reset-hosts / --save-regions）の終了コード。
-/// UI が終了コードから具体的な失敗理由を日本語で表示できるようにする。
+/// UI が終了コードから具体的な失敗理由を表示できるようにする。
 /// </summary>
 public static class ServiceExitCodes
 {
@@ -121,20 +121,18 @@ public static class ServiceExitCodes
 
     public static string Describe(int exitCode) => exitCode switch
     {
-        Success => "正常に完了しました。",
-        InvalidArguments => "管理操作の引数が不正です（終了コード: 2）。",
-        UnsafeLocation => "配置先フォルダのアクセス権またはリンク検証に失敗したため中止しました（終了コード: 10）。",
-        InvalidRegionsJson => "regions.json の形式またはホスト名検証に失敗したため中止しました（終了コード: 11）。",
-        ProtectionCleanupFailed => "hosts の制限解除または旧 FW ルールの掃除に失敗したため中止しました（終了コード: 12）。",
-        ServiceControlFailed => "Windows サービスの登録・起動・停止・削除に失敗しました（終了コード: 13）。",
-        HostsResetFailed => "hosts ファイルの初期化に失敗しました（終了コード: 14）。",
-        MissingRequiredFiles => "配置に必要なファイル（DbDServerGuard.exe / DbDServerGuard.Service.exe / regions.json）が不足しています（終了コード: 15）。",
-        DowngradeBlocked => "インストール済みのバックグラウンド機能のほうが新しいため、上書きせずに中止しました（終了コード: 16）。新しい配布版を使ってください。",
+        Success => L.T("正常に完了しました。"),
+        InvalidArguments => L.T("管理操作の引数が不正です（終了コード: 2）。"),
+        UnsafeLocation => L.T("配置先フォルダのアクセス権またはリンク検証に失敗したため中止しました（終了コード: 10）。"),
+        InvalidRegionsJson => L.T("regions.json の形式またはホスト名検証に失敗したため中止しました（終了コード: 11）。"),
+        ProtectionCleanupFailed => L.T("hosts の制限解除または旧 FW ルールの掃除に失敗したため中止しました（終了コード: 12）。"),
+        ServiceControlFailed => L.T("Windows サービスの登録・起動・停止・削除に失敗しました（終了コード: 13）。"),
+        HostsResetFailed => L.T("hosts ファイルの初期化に失敗しました（終了コード: 14）。"),
+        MissingRequiredFiles => L.T("配置に必要なファイル（DbDServerGuard.exe / DbDServerGuard.Service.exe / regions.json）が不足しています（終了コード: 15）。"),
+        DowngradeBlocked => L.T("インストール済みのバックグラウンド機能のほうが新しいため、上書きせずに中止しました（終了コード: 16）。新しい配布版を使ってください。"),
         SucceededWithFirewallWarning =>
-            "処理は完了しましたが、Windows ファイアウォールの状態を確認できませんでした（終了コード: 20）。\n" +
-            "v1.0.0 の厳格モードを使っていた場合は、旧ルールが残っている可能性があります。" +
-            "ファイアウォールを有効に戻したあと、「DbDServerGuard RegionLock」グループの規則が残っていれば削除してください。",
-        _ => $"管理操作が失敗しました（終了コード: {exitCode}）。",
+            L.T("処理は完了しましたが、Windows ファイアウォールの状態を確認できませんでした（終了コード: 20）。\nv1.0.0 の厳格モードを使っていた場合は、旧ルールが残っている可能性があります。ファイアウォールを有効に戻したあと、「DbDServerGuard RegionLock」グループの規則が残っていれば削除してください。"),
+        _ => L.F("管理操作が失敗しました（終了コード: {0}）。", exitCode),
     };
 }
 
@@ -158,6 +156,20 @@ public sealed class IpcRequest
     public string Command { get; set; } = string.Empty;
     public List<string>? AllowedRegions { get; set; }
     public List<string>? IpAddresses { get; set; }
+
+    /// <summary>応答の文言に使う言語と優先地域。文言にだけ使い、制限の内容には影響しない。</summary>
+    public string? Language { get; set; }
+    public string? PrimaryRegion { get; set; }
+    public string? BackupRegion { get; set; }
+
+    /// <summary>応答の文言に使う設定を返す。未対応の言語や、言語を送らない旧版の画面には日本語で答える。</summary>
+    public LocalizationContext GetLocalization()
+    {
+        var language = Languages.Find(Language);
+        return language is null
+            ? new LocalizationContext(Languages.Japanese, RegionPreference.JapanFirst)
+            : new LocalizationContext(language, RegionPreference.Sanitize(PrimaryRegion, BackupRegion));
+    }
 }
 
 public sealed class IpcResponse

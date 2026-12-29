@@ -1,8 +1,10 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Threading;
 using System.Windows;
+using DbDServerGuard.Core;
 
 namespace DbDServerGuard.App;
 
@@ -13,18 +15,37 @@ public partial class App : System.Windows.Application
     private const string SingleInstanceMutexName = @"Local\DbDServerGuard_SingleInstance";
     private const int WaitForExitMilliseconds = 15_000;
 
+    /// <summary>
+    /// UI は通常権限で動作するため、ユーザー専用の %LOCALAPPDATA% に UI 設定・履歴・GeoIP キャッシュを保存する。
+    /// LocalSystem サービスはこのフォルダに一切触れない（信頼境界を完全分離）。
+    /// </summary>
+    public static string AppDataDirectory { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "DbDServerGuard");
+
+    public static string SettingsPath { get; } = Path.Combine(AppDataDirectory, "settings.json");
+
     private Mutex? _singleInstanceMutex;
     private bool _ownsMutex;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // 画面や通知を作る前に言語を決める
+        var settings = AppSettings.Load(SettingsPath);
+        if (settings.Language is null)
+        {
+            settings.ChangeLanguage(Languages.Detect(CultureInfo.CurrentUICulture));
+        }
+        L.SetDefault(settings.CreateLocalization());
+
         WaitForPreviousInstance(e.Args);
 
         if (!TryAcquireSingleInstance())
         {
             System.Windows.MessageBox.Show(
-                "DbDServerGuard はすでに起動しています。タスクトレイを確認してください。",
+                L.T("DbDServerGuard はすでに起動しています。タスクトレイを確認してください。"),
                 "DbDServerGuard",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -33,7 +54,7 @@ public partial class App : System.Windows.Application
         }
 
         var startMinimized = e.Args.Any(a => string.Equals(a, Core.StartupTaskXmlBuilder.MinimizedArgument, StringComparison.OrdinalIgnoreCase));
-        var window = new MainWindow(startMinimized);
+        var window = new MainWindow(settings, startMinimized);
         MainWindow = window;
         if (!startMinimized)
         {

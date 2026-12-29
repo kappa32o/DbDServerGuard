@@ -1,12 +1,13 @@
 <Window x:Class="DbDServerGuard.App.RegionsJsonEditorWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="regions.json の編集（内蔵エディタ）"
+        xmlns:l="clr-namespace:DbDServerGuard.App.Localization"
+        Title="{l:Tr 'regions.json の編集（内蔵エディタ）'}"
         Width="720" Height="560" MinWidth="540" MinHeight="420"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource AppBackgroundBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
-        FontFamily="Yu Gothic UI, Meiryo, Segoe UI">
+        FontFamily="{l:UiFont}">
   <Grid Margin="14">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
@@ -17,7 +18,7 @@
 
     <StackPanel Grid.Row="0" Margin="0,0,0,8">
       <TextBlock x:Name="PathText" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
-      <TextBlock Text="※外部エディタを管理者権限で起動せず、アプリ内で安全に検証・保存します。AWS / GameLift ドメインのみ許可されます。"
+      <TextBlock Text="{l:Tr '※外部エディタを管理者権限で起動せず、アプリ内で安全に検証・保存します。AWS / GameLift ドメインのみ許可されます。'}"
                  FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
     </StackPanel>
 
@@ -39,9 +40,9 @@
                TextWrapping="Wrap" />
 
     <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-      <Button Content="構文チェック" Click="Validate_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
-      <Button Content="検証して保存" Click="Save_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" />
-      <Button Content="閉じる" Click="Close_Click" Style="{StaticResource SecondaryButtonStyle}" />
+      <Button Content="{l:Tr '構文チェック'}" Click="Validate_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
+      <Button Content="{l:Tr '検証して保存'}" Click="Save_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" />
+      <Button Content="{l:Tr '閉じる'}" Click="Close_Click" Style="{StaticResource SecondaryButtonStyle}" />
     </StackPanel>
   </Grid>
 </Window>
