@@ -1,6 +1,6 @@
-# DbDServerGuard
+<p align="right"><a href="README.en.md">English</a> ・ <a href="README.ko.md">한국어</a></p>
 
-日本語 | [English](README.en.md) | [한국어](README.ko.md)
+# DbDServerGuard
 
 Dead by Daylight で東京など希望するサーバーにつながりやすくし、実際の接続先と Ping を画面で確認できる Windows 用ツールです。
 
