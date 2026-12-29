@@ -58,7 +58,12 @@ function Save-Screenshot($name) {
     $bitmap = [Drawing.Bitmap]::new($bounds.Width, $bounds.Height)
     $graphics = [Drawing.Graphics]::FromImage($bitmap)
     $graphics.CopyFromScreen($bounds.Location, [Drawing.Point]::Empty, $bounds.Size)
-    $bitmap.Save((Join-Path $OutputDirectory "$name.png"))
+    $path = Join-Path $OutputDirectory "$name.jpg"
+    $bitmap.Save($path, [Drawing.Imaging.ImageFormat]::Jpeg)
+    # 成果物をダウンロードできない環境でも見られるよう、ログにも残す
+    Write-Host "::group::$name.jpg (Base64)"
+    Write-Host "JPEG:$([Convert]::ToBase64String([IO.File]::ReadAllBytes($path)))"
+    Write-Host "::endgroup::"
     $graphics.Dispose(); $bitmap.Dispose()
 }
 
