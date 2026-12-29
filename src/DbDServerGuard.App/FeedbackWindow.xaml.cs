@@ -55,6 +55,11 @@ public partial class FeedbackWindow : Window
 
     private static void OpenInBrowser(Uri page)
     {
+        // 管理者として起動したときは、ブラウザーまで管理者権限で動かさないよう、アドレスの表示に切り替える
+        if (Environment.IsPrivilegedProcess)
+        {
+            throw new InvalidOperationException("Not opening a browser from an elevated process.");
+        }
         using var browser = Process.Start(new ProcessStartInfo(page.AbsoluteUri) { UseShellExecute = true });
     }
 }

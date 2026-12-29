@@ -59,6 +59,15 @@ internal static class FeedbackTests
         var error = (TextBox)window.FindName("ErrorText");
         Check(error.Visibility == Visibility.Visible && error.Text.Contains(GitHubPage.AbsoluteUri), "開けなかったときにアドレスが出ない");
         window.Close();
+
+        // 通常権限では本当にブラウザーが開くため、管理者（GitHub の Windows など）で動かしたときだけ確かめる
+        if (Environment.IsPrivilegedProcess)
+        {
+            window = new FeedbackWindow();
+            Click(window, 1);
+            Check(((TextBox)window.FindName("ErrorText")).Visibility == Visibility.Visible, "管理者権限のままブラウザーを開いた");
+            window.Close();
+        }
     }
 
     private static StackPanel Panel(FeedbackWindow window) => (StackPanel)window.FindName("FormPanel");
