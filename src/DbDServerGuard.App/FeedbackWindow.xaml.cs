@@ -38,6 +38,8 @@ public partial class FeedbackWindow : Window
 
     private void OpenGitHub_Click(object sender, RoutedEventArgs e) => Open(_gitHub);
 
+    private void OpenList_Click(object sender, RoutedEventArgs e) => Open(FeedbackLinks.List);
+
     private void Open(Uri page)
     {
         try
