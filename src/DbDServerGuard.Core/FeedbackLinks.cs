@@ -9,10 +9,11 @@ public static class FeedbackLinks
     private const string VersionToken = "{version}";
 
     /// <summary>
-    /// アカウントなしで書けるフォームのアドレス。まだ作っていない間は空にし、画面にも出さない。
-    /// 版番号の欄を自動で埋めるときは、その値の位置に {version} と書く。
+    /// アカウントなしで書ける Google フォームのアドレス。空にすると、画面にフォームのボタンを出さない。
+    /// entry の番号は「アプリの版」の欄。フォームの質問を作り直すと変わる。
     /// </summary>
-    private const string FormUrlTemplate = "";
+    private const string FormUrlTemplate =
+        "https://docs.google.com/forms/d/e/1FAIpQLScy9dUd2_ytpAaPPYsz1CAPDWGydXQNAzBgEyATKFdjyB-wcA/viewform?usp=pp_url&entry.600945466=" + VersionToken;
 
     private const string GitHubUrlTemplate =
         "https://github.com/kappa32o/DbDServerGuard/issues/new?template=request.yml&version=" + VersionToken;
