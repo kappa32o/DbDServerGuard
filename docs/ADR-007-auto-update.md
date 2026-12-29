@@ -39,10 +39,10 @@ dotnet run --project tools\UpdateSigner -c Release -- new-key "$HOME\Documents\d
 
 ## リリースの手順
 
-1. 版番号を上げる: `IpcMessages.cs` の `ServiceVersion`、サービスの csproj の `Version` と `FileVersion`、画面の csproj の `Version`。食い違うとテストが失敗する。
+1. 版番号を上げる: `IpcMessages.cs` の `ServiceVersion`、サービスの csproj の `Version` と `FileVersion`、画面の csproj の `Version`。食い違うとテストが失敗する。`CHANGELOG.md` の「次の版」も版番号と日付に変える。
 2. main に反映し、CI の成功を確かめる。
 3. `.\scripts\release.ps1 -KeyPath "$HOME\Documents\dsg-update-key.pem"` を実行する。`dist\release` に zip と `update.json` ができる。
-4. GitHub で `v版番号`（例 `v1.2.0`）のリリースを作り、2 つのファイルを名前を変えずに載せて公開する。
+4. GitHub で `v版番号`（例 `v1.2.0`）のリリースを作り、2 つのファイルを名前を変えずに載せて公開する。説明には `CHANGELOG.md` と同じ内容を書く。アプリの「変更内容」ボタンがこのページを開く。
 
 公開中の zip だけ、または `update.json` だけを差し替えない。組が合わないと、利用者の更新は検証で止まる。
 
